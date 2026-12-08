@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الهندسة الميكانيكية – المرحلة الأولى شعبة C – جامعة البصرة</title>
+<meta name="claude:search" content="موقع لطلبة المرحلة الأولى شعبة C في قسم الهندسة الميكانيكية بكلية الهندسة، جامعة البصرة. يعرض الواجبات ومواعيد التسليم والجدول الأسبوعي والتنبيهات، ويضم أدوات هندسية كمحوّل الوحدات وحاسبات الإجهاد والقدرة. بتصميم يشبه لوحات الرسم الهندسي (بلو برنت).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bp:#0e3a6b; --bp-deep:#092c54; --bp-card:#0c3361; --line:#a9d8ef; --line-dim:rgba(169,216,239,.28);
+  --paper:#f3f9fc; --amber:#ffc233; --red:#ff8576; --green:#7fe0b0;
+  --font-body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif; --font-head:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  box-sizing:border-box;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;font-family:var(--font-body);color:var(--paper);background-color:var(--bp);
+  background-image:linear-gradient(var(--line-dim) 1px,transparent 1px),linear-gradient(90deg,var(--line-dim) 1px,transparent 1px);
+  background-size:32px 32px;background-attachment:fixed;line-height:1.8;font-size:17px}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 70% 0,transparent 30%,var(--bp-deep) 100%);opacity:.75;pointer-events:none;z-index:-1}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--font-head);font-weight:700;line-height:1.35;margin:0}
+
+/* alert bar + header */
+.alertbar{background:var(--amber);color:#1b2a3a;font-weight:600;font-size:15px;text-align:center;padding:6px 14px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(9,44,84,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;min-height:60px}
+.brand{font-family:var(--font-head);font-size:19px;white-space:nowrap;text-decoration:none}
+nav{display:flex;gap:4px;overflow-x:auto;margin-inline-start:auto;scrollbar-width:none}
+nav a{padding:6px 14px;border:1px solid transparent;text-decoration:none;font-size:15px;white-space:nowrap}
+nav a:hover{border-color:var(--line)}
+
+/* hero */
+.hero{padding:54px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:30px;align-items:center}
+.hero h1{font-size:clamp(30px,5vw,52px)}
+.hero p{max-width:34em;margin:14px 0 22px;color:#d3ebf7}
+.uni{display:inline-block;border:1px solid var(--line);padding:2px 14px;margin-bottom:16px;font-size:15px;color:var(--line)}
+.next{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;border:1px dashed var(--amber);padding:12px 16px;max-width:34em}
+.next b{color:var(--amber)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{font:inherit;font-weight:600;cursor:pointer;text-decoration:none;padding:9px 20px;border:1px solid var(--line);background:transparent;color:var(--paper)}
+.btn.main{background:var(--amber);border-color:var(--amber);color:#1b2a3a}
+.btn:hover{background:var(--paper);color:var(--bp-deep);border-color:var(--paper)}
+.drawing{width:100%;max-width:420px;margin-inline:auto;display:block}
+.gear{transform-origin:200px 200px;animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* sections */
+section{padding:44px 0}
+.sec-head{display:flex;align-items:end;gap:14px;border-bottom:2px solid var(--line);margin-bottom:24px;padding-bottom:8px;flex-wrap:wrap}
+.sec-head h2{font-size:28px}
+.sec-head span{color:var(--line);font-size:15px;margin-inline-start:auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.chip{font:inherit;font-size:15px;cursor:pointer;padding:4px 16px;border:1px solid var(--line);background:transparent;color:var(--paper)}
+.chip[aria-pressed="true"]{background:var(--paper);color:var(--bp-deep);font-weight:600}
+input,select{font:inherit;color:var(--paper);background:var(--bp-deep);border:1px solid var(--line);padding:7px 12px;min-width:0}
+input::placeholder{color:#8bb9d3}
+
+/* assignment sheets */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.sheet{background:var(--bp-card);border:2px solid var(--line);display:flex;flex-direction:column;outline:1px solid var(--line-dim);outline-offset:4px}
+.sheet.past{opacity:.55}
+.sheet .body{padding:16px 16px 10px;flex:1}
+.sheet h3{font-size:20px;margin-bottom:6px}
+.sheet p{margin:0;color:#cbe6f4;font-size:15.5px}
+.tb{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--line);font-size:14.5px}
+.tb div{padding:7px 14px}
+.tb div+div{border-inline-start:1px solid var(--line)}
+.tb small{display:block;color:var(--line);font-size:12.5px;line-height:1.4}
+.tb .cd{font-weight:600}
+.cd.red{color:var(--red)}.cd.amber{color:var(--amber)}.cd.green{color:var(--green)}
+.sheet .foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:6px 14px;font-size:14px}
+.sheet .foot button{font:inherit;font-size:14px;background:none;border:none;color:var(--amber);cursor:pointer;padding:2px 0;text-decoration:underline}
+.empty{padding:28px;border:1px dashed var(--line);text-align:center;color:var(--line);grid-column:1/-1}
+
+/* schedule */
+.tablewrap{overflow-x:auto;border:2px solid var(--line);background:var(--bp-card)}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{padding:9px 14px;text-align:right;border-bottom:1px solid var(--line-dim);border-inline-start:1px solid var(--line-dim)}
+th{background:var(--bp-deep);font-family:var(--font-head);font-weight:500;color:var(--amber)}
+td.day{font-weight:600;background:rgba(9,44,84,.5)}
+
+/* alerts */
+.alerts{display:grid;gap:12px}
+.alert{display:flex;gap:16px;background:var(--bp-card);border:1px solid var(--line);border-inline-start:6px solid var(--amber);padding:12px 16px}
+.alert time{color:var(--line);white-space:nowrap;font-size:14.5px}
+
+/* tools */
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.tool{border:2px solid var(--line);background:var(--bp-card);padding:16px}
+.tool h3{font-size:20px;margin-bottom:12px}
+.row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.row>*{flex:1 1 90px}
+.out{margin-top:6px;padding:10px 14px;border:1px dashed var(--amber);color:var(--amber);font-weight:600;min-height:46px;direction:ltr;text-align:right}
+label.l{display:block;font-size:14px;color:var(--line)}
+
+/* resources */
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.res a{display:block;border:1px solid var(--line);padding:14px 16px;text-decoration:none;background:var(--bp-card)}
+.res a:hover{border-color:var(--amber)}
+.res b{display:block;font-family:var(--font-head);font-size:18px}
+.res span{font-size:14.5px;color:var(--line)}
+
+footer{margin-top:30px;border-top:2px solid var(--line);background:var(--bp-deep);padding:26px 0;text-align:center}
+footer .t{font-family:var(--font-head);font-size:17px}
+footer .c{margin-top:6px;color:#cfe8f5;font-size:15px}
+footer sup{font-size:.65em}
+
+@media(max-width:780px){
+  .hero .wrap{grid-template-columns:1fr}
+  .drawing{max-width:280px;order:-1}
+  .brand span{display:none}
+}
+@media(prefers-reduced-motion:reduce){.gear{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<div class="alertbar" id="topAlert" role="status"></div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top">الهندسة الميكانيكية <span>– أولى شعبة C</span></a>
+    <nav aria-label="أقسام الموقع">
+      <a href="#assignments">الواجبات</a>
+      <a href="#schedule">الجدول</a>
+      <a href="#alerts">التنبيهات</a>
+      <a href="#tools">الأدوات</a>
+      <a href="#resources">المصادر</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <div class="uni">جامعة البصرة – كلية الهندسة – قسم الهندسة الميكانيكية</div>
+      <h1>المرحلة الأولى، شعبة C: كل ما تحتاجه في مكان واحد</h1>
+      <p>الواجبات ومواعيد التسليم والجدول الأسبوعي والتنبيهات، مع أدوات هندسية جاهزة للحساب والتحويل.</p>
+      <div class="next" id="nextBox" aria-live="polite"></div>
+      <div class="btns">
+        <a class="btn main" href="#assignments">شاهد الواجبات</a>
+        <a class="btn" id="tgBtn" href="#" target="_blank" rel="noopener">تابع القناة على تلغرام</a>
+      </div>
+    </div>
+    <svg class="drawing" viewBox="0 0 400 400" role="img" aria-label="رسم هندسي لترس">
+      <g fill="none" stroke="#a9d8ef" stroke-width="1.5">
+        <g class="gear">
+          <circle cx="200" cy="200" r="132" stroke-width="22" stroke-dasharray="17.3 17.3"/>
+          <circle cx="200" cy="200" r="118" stroke-width="3"/>
+          <circle cx="200" cy="200" r="78"/>
+          <circle cx="200" cy="200" r="22" stroke="#ffc233" stroke-width="3"/>
+          <g stroke-width="10" stroke-linecap="butt">
+            <path d="M200 122V178M200 222V278M132 161l48 28M220 211l48 28M132 239l48-28M220 189l48-28"/>
+          </g>
+        </g>
+        <g stroke-dasharray="14 4 3 4" stroke="#ffc233" stroke-width="1">
+          <path d="M30 200H370M200 30V370"/>
+        </g>
+        <g stroke="#a9d8ef">
+          <path d="M68 385H332M68 378v14M332 378v14"/>
+          <path d="m68 385 10-4v8zM332 385l-10-4v8z" fill="#a9d8ef"/>
+        </g>
+      </g>
+      <text x="200" y="376" fill="#ffc233" font-size="14" text-anchor="middle" font-family="IBM Plex Sans Arabic, sans-serif" style="paint-order:stroke" stroke="#0e3a6b" stroke-width="6">Ø 264</text>
+    </svg>
+  </div>
+</div>
+
+<section id="assignments">
+  <div class="wrap">
+    <div class="sec-head"><h2>الواجبات</h2><span id="aCount"></span></div>
+        <div class="row" style="max-width:420px"><input id="q" type="search" placeholder="ابحث باسم المادة أو الواجب" aria-label="بحث"></div>
+    <div class="grid" id="aGrid"></div>
+  </div>
+</section>
+
+<section id="schedule">
+  <div class="wrap">
+    <div class="sec-head"><h2>الجدول الأسبوعي</h2></div>
+        <div class="tablewrap" id="schBox"></div>
+  </div>
+</section>
+
+<section id="alerts">
+  <div class="wrap">
+    <div class="sec-head"><h2>التنبيهات</h2></div>
+    <div class="alerts" id="alertList"></div>
+  </div>
+</section>
+
+<section id="tools">
+  <div class="wrap">
+    <div class="sec-head"><h2>أدوات هندسية</h2></div>
+    <div class="tools">
+      <div class="tool">
+        <h3>محوّل الوحدات</h3>
+        <div class="row"><select id="cCat" aria-label="النوع"></select></div>
+        <div class="row">
+          <input id="cVal" type="number" value="1" step="any" aria-label="القيمة">
+          <select id="cFrom" aria-label="من"></select>
+          <select id="cTo" aria-label="إلى"></select>
+        </div>
+        <div class="out" id="cOut"></div>
+      </div>
+      <div class="tool">
+        <h3>الإجهاد العمودي (σ = F / A)</h3>
+        <div class="row">
+          <div><label class="l" for="sF">القوة F (نيوتن)</label><input id="sF" type="number" step="any" value="10000"></div>
+          <div><label class="l" for="sA">المساحة A (مم²)</label><input id="sA" type="number" step="any" value="200"></div>
+        </div>
+        <div class="out" id="sOut"></div>
+      </div>
+      <div class="tool">
+        <h3>القدرة من العزم (P = T·ω)</h3>
+        <div class="row">
+          <div><label class="l" for="pT">العزم T (نيوتن.م)</label><input id="pT" type="number" step="any" value="120"></div>
+          <div><label class="l" for="pN">السرعة n (دورة/دقيقة)</label><input id="pN" type="number" step="any" value="1500"></div>
+        </div>
+        <div class="out" id="pOut"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="resources">
+  <div class="wrap">
+    <div class="sec-head"><h2>المصادر والملازم</h2></div>
+    <div class="res" id="resList"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="t">الهندسة الميكانيكية – المرحلة الأولى، شعبة C – كلية الهندسة – جامعة البصرة</div>
+    <div class="c">© <span id="yr">2026</span> محمد ماجد كريم الفريجي<sup>®</sup> – جميع الحقوق محفوظة</div>
+  </div>
+</footer>
+
+<script>
+/* ========= عدّل البيانات من هنا فقط ========= */
+const CONFIG = { telegram: "#" };            // ضع رابط قناة تلغرام
+
+// بيانات تجريبية: استبدلها بواجباتك. الصيغة: السنة-الشهر-اليوم T الساعة
+const ASSIGNMENTS = [
+  {subject:"رياضيات", title:"الواجب الرابع: التكامل", desc:"حل التمارين 1-10 من الفصل السادس.", due:"2026-12-14T23:59"},
+  {subject:"ميكانيك سكوني", title:"واجب توازن الأجسام الصلبة", desc:"حل المسائل 4-12 إلى 4-20 من الكتاب المنهجي.", due:"2026-12-16T23:59"},
+  {subject:"الرسم الهندسي", title:"لوحة المساقط الثلاثة", desc:"رسم المساقط للنموذج المرفق على ورق A3.", due:"2026-12-17T12:00"},
+  {subject:"حاسوب I", title:"برنامج بلغة بايثون", desc:"كتابة برنامج لحساب مساحة المقطع وإرساله بملف واحد.", due:"2026-12-20T23:59"},
+  {subject:"علوم تطبيقية – كيمياء", title:"تقرير مختبر المعايرة", desc:"تقرير عن تجربة المعايرة مع حساب التركيز.", due:"2026-12-12T14:00"}
+];
+
+// الجدول: [اليوم، الوقت، المادة، التدريسي، القاعة] – مرحلة أولى شعبة C
+const SCHEDULE = [
+  ["الأحد","08:30 – 10:30","رياضيات","م.م فاطمة حميد","قاعة 3"],
+  ["الأحد","10:30 – 12:30","اللغة العربية","م.م ماهر إسماعيل","قاعة 3"],
+  ["الاثنين","11:30 – 02:30","ميكانيك سكوني","د. رحيم خزعل","قاعة 3"],
+  ["الثلاثاء","08:30 – 12:30","الرسم الهندسي","—","مرسم الميكانيك"],
+  ["الثلاثاء","12:30 – 02:30","حاسوب I","د. حسنين ابراهيم","قاعة 3"],
+  ["الأربعاء","08:30 – 10:30","ميكانيك سكوني","د. رحيم خزعل","قاعة 5 كيمياوي"],
+  ["الأربعاء","10:30 – 12:30","رياضيات","م.م فاطمة حميد","قاعة 4 مكتبة"],
+  ["الأربعاء","12:30 – 02:30","علوم تطبيقية – كيمياء","د. تحسين علي","قاعة 4 مكتبة"],
+  ["الخميس","08:30 – 10:30","مختبر برمجة حاسبات","—","—"],
+  ["الخميس","10:30 – 12:30","ديمقراطية وحقوق الإنسان","د. بسيم عبدالكاظم","قاعة ح"],
+  ["الخميس","12:30 – 02:30","علوم تطبيقية – فيزياء","د. عقيل محسن","قاعة ح"]
+];
+
+const ALERTS = [
+  {date:"2026-12-08", text:"تم نشر واجبات الأسبوع الحالي. راجع قسم الواجبات."},
+  {date:"2026-12-06", text:"الامتحان الشهري لمادة رياضيات يوم الأحد القادم في قاعة 3."}
+];
+
+const RESOURCES = [
+  {t:"ملازم المحاضرات", d:"ملفات PDF لكل مادة", u:"#"},
+  {t:"الامتحانات السابقة", d:"نماذج أسئلة محلولة", u:"#"},
+  {t:"جداول الامتحانات", d:"المواعيد الرسمية للكلية", u:"#"},
+  {t:"الموقع الرسمي للجامعة", d:"جامعة البصرة", u:"https://www.uobasrah.edu.iq"}
+];
+/* ============================================ */
+
+const $ = s => document.querySelector(s);
+const fmtDate = d => d.toLocaleDateString("ar-IQ-u-nu-latn",{weekday:"long",day:"numeric",month:"long"});
+const fmtTime = d => d.toLocaleTimeString("ar-IQ-u-nu-latn",{hour:"2-digit",minute:"2-digit"});
+let query = "";
+
+function left(due){
+  const ms = new Date(due) - new Date();
+  if(ms <= 0) return {txt:"انتهى الموعد", cls:"", past:true, ms};
+  const h = Math.floor(ms/36e5), d = Math.floor(h/24);
+  const txt = d >= 1 ? `باقي ${d} يوم و${h%24} ساعة` : (h >= 1 ? `باقي ${h} ساعة` : "باقي أقل من ساعة");
+  return {txt, cls: h<48 ? "red" : (d<7 ? "amber" : "green"), past:false, ms};
+}
+
+function renderAssignments(){
+  const list = ASSIGNMENTS
+    .filter(a => (a.subject+a.title+a.desc).includes(query))
+    .sort((a,b)=>{const pa=left(a.due).past, pb=left(b.due).past; return pa-pb || new Date(a.due)-new Date(b.due)});
+  $("#aCount").textContent = `${list.filter(a=>!left(a.due).past).length} واجب مفتوح`;
+  $("#aGrid").innerHTML = list.length ? list.map(a=>{
+    const c = left(a.due), d = new Date(a.due), i = ASSIGNMENTS.indexOf(a);
+    return `<article class="sheet ${c.past?"past":""}">
+      <div class="body"><h3>${a.title}</h3><p>${a.desc}</p></div>
+      <div class="tb" style="grid-template-columns:1fr"><div><small>المادة</small>${a.subject}</div></div>
+      <div class="tb"><div><small>موعد التسليم</small>${fmtDate(d)}<br>${fmtTime(d)}</div><div><small>الوقت المتبقي</small><span class="cd ${c.cls}">${c.txt}</span></div></div>
+      <div class="foot"><span></span><button onclick="addCal(${i})">أضف إلى التقويم</button></div>
+    </article>`}).join("") : `<div class="empty">لا توجد واجبات مطابقة. امسح البحث وجرّب كلمة ثانية.</div>`;
+}
+
+function renderNext(){
+  const up = ASSIGNMENTS.filter(a=>!left(a.due).past).sort((a,b)=>new Date(a.due)-new Date(b.due))[0];
+  $("#nextBox").innerHTML = up
+    ? `<b>أقرب موعد تسليم:</b> <span>${up.subject} – ${up.title}</span> <span class="cd ${left(up.due).cls}">${left(up.due).txt}</span>`
+    : `<b>لا توجد مواعيد تسليم قريبة.</b>`;
+}
+
+function addCal(i){
+  const a = ASSIGNMENTS[i], d = new Date(a.due), s = new Date(d-36e5);
+  const f = x => x.getFullYear()+String(x.getMonth()+1).padStart(2,"0")+String(x.getDate()).padStart(2,"0")+"T"+String(x.getHours()).padStart(2,"0")+String(x.getMinutes()).padStart(2,"0")+"00";
+  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ME Basrah//AR","BEGIN:VEVENT","UID:"+i+"-"+f(d)+"@me-basrah","DTSTAMP:"+f(new Date()),"DTSTART:"+f(s),"DTEND:"+f(d),"SUMMARY:تسليم: "+a.title+" ("+a.subject+")","DESCRIPTION:"+a.desc,"END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));
+  link.download = "assignment.ics"; document.body.appendChild(link); link.click(); link.remove();
+}
+
+function renderSchedule(){
+  const rows = SCHEDULE;
+  $("#schBox").innerHTML = rows.length
+    ? `<table><thead><tr><th>اليوم</th><th>الوقت</th><th>المادة</th><th>التدريسي</th><th>القاعة</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="day">${i&&rows[i-1][0]===r[0]?"":r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}</tbody></table>`
+    : `<div class="empty">لم يُضف الجدول بعد.</div>`;
+}
+
+function renderAlerts(){
+  const sorted = [...ALERTS].sort((a,b)=>b.date.localeCompare(a.date));
+  $("#topAlert").textContent = sorted.length ? "تنبيه: " + sorted[0].text : "";
+  $("#topAlert").hidden = !sorted.length;
+  $("#alertList").innerHTML = sorted.map(a=>`<div class="alert"><time>${fmtDate(new Date(a.date+"T12:00"))}</time><span>${a.text}</span></div>`).join("");
+}
+
+/* الأدوات */
+const UNITS = {
+  "الطول":{mm:.001,cm:.01,m:1,"in":.0254,ft:.3048},
+  "الضغط":{Pa:1,kPa:1e3,MPa:1e6,bar:1e5,psi:6894.757,atm:101325},
+  "القوة":{N:1,kN:1e3,kgf:9.80665,lbf:4.448222},
+  "الطاقة":{J:1,kJ:1e3,kWh:3.6e6,cal:4.184,BTU:1055.056},
+  "القدرة":{W:1,kW:1e3,hp:745.7},
+  "الحرارة":{"°C":0,"°F":0,K:0}
+};
+const toC = (v,u)=> u==="°C"?v : u==="°F"?(v-32)*5/9 : v-273.15;
+const fromC = (v,u)=> u==="°C"?v : u==="°F"?v*9/5+32 : v+273.15;
+const num = x => Number(x.toPrecision(6)).toLocaleString("en-US",{maximumFractionDigits:6});
+
+function fillUnits(){
+  const u = Object.keys(UNITS[$("#cCat").value]);
+  $("#cFrom").innerHTML = $("#cTo").innerHTML = u.map(x=>`<option>${x}</option>`).join("");
+  $("#cTo").selectedIndex = Math.min(1,u.length-1);
+  convert();
+}
+function convert(){
+  const cat = $("#cCat").value, v = parseFloat($("#cVal").value), a = $("#cFrom").value, b = $("#cTo").value;
+  if(isNaN(v)){ $("#cOut").textContent = "أدخل رقماً"; return; }
+  const r = cat==="الحرارة" ? fromC(toC(v,a),b) : v*UNITS[cat][a]/UNITS[cat][b];
+  $("#cOut").textContent = `${num(v)} ${a} = ${num(r)} ${b}`;
+}
+function calcStress(){
+  const F = parseFloat($("#sF").value), A = parseFloat($("#sA").value);
+  $("#sOut").textContent = (A>0 && !isNaN(F)) ? `σ = ${num(F/A)} MPa` : "أدخل قوة ومساحة أكبر من صفر";
+}
+function calcPower(){
+  const T = parseFloat($("#pT").value), n = parseFloat($("#pN").value);
+  $("#pOut").textContent = (!isNaN(T) && !isNaN(n)) ? `P = ${num(T*2*Math.PI*n/60/1000)} kW  (${num(T*2*Math.PI*n/60/745.7)} hp)` : "أدخل العزم والسرعة";
+}
+
+/* تشغيل */
+$("#cCat").innerHTML = Object.keys(UNITS).map(x=>`<option>${x}</option>`).join("");
+$("#cCat").onchange = fillUnits;
+["cVal","cFrom","cTo"].forEach(id=>$("#"+id).addEventListener("input",convert));
+["sF","sA"].forEach(id=>$("#"+id).addEventListener("input",calcStress));
+["pT","pN"].forEach(id=>$("#"+id).addEventListener("input",calcPower));
+$("#q").addEventListener("input",e=>{query=e.target.value.trim();renderAssignments()});
+$("#tgBtn").href = CONFIG.telegram;
+$("#resList").innerHTML = RESOURCES.map(r=>`<a href="${r.u}" target="_blank" rel="noopener"><b>${r.t}</b><span>${r.d}</span></a>`).join("");
+$("#yr").textContent = new Date().getFullYear();
+fillUnits(); calcStress(); calcPower();
+renderAssignments(); renderSchedule(); renderAlerts(); renderNext();
+setInterval(()=>{renderAssignments(); renderNext()}, 60000);
+</script>
+</body>
+</html>
