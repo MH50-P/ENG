@@ -61,6 +61,21 @@ section.s{padding:44px 0}
 .plate{background:var(--panel);border:1px solid var(--line);border-radius:6px;position:relative;box-shadow:0 2px 0 var(--line)}
 .plate::before,.plate::after{content:"";position:absolute;top:8px;width:7px;height:7px;border-radius:50%;background:var(--line);box-shadow:inset 0 0 0 1px var(--mute)}
 .plate::before{right:8px}.plate::after{left:8px}
+/* student lookup */
+.lookup-box{padding:20px 22px}
+.lookup-form{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lookup-form input{flex:1 1 260px;padding:10px 14px;font-size:16px}
+.lookup-btn{font:700 15.5px var(--fb);cursor:pointer;padding:10px 20px;border-radius:4px;border:2px solid var(--cu);background:var(--cu);color:#fff}
+.lookup-btn:hover{filter:brightness(1.08)}
+.lookup-res{margin-top:16px;display:grid;gap:10px}
+.student-card{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;padding:16px;background:var(--bg);border:1px solid var(--line);border-inline-start:5px solid var(--cu);border-radius:4px}
+.student-stat small{display:block;color:var(--mute);font-size:13.5px}
+.student-stat strong{font:800 19px var(--fh);color:var(--ink)}
+.badge-mon{color:var(--ok) !important}
+.badge-tue{color:var(--cu) !important}
+.lookup-err{padding:12px 14px;border-radius:4px;background:rgba(192,57,43,.1);border:1px solid var(--bad);color:var(--bad);font-weight:700;font-size:15px}
+.lookup-hint{color:var(--mute);font-size:14.5px;margin:8px 0 0}
+/* schedule & others */
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .tab{font:700 15.5px var(--fb);cursor:pointer;padding:6px 18px;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:4px}
 .tab[aria-pressed="true"]{background:var(--head);color:#fff;border-color:var(--cu)}
@@ -121,7 +136,7 @@ footer .t{font:700 17px var(--fh)}footer .c{margin-top:4px;color:#c3ccd5;font-si
  <div class="wrap">
   <a class="brand" href="#top"><i>⚙</i> ورشة الميكانيك <small>– أولى C</small></a>
   <nav aria-label="أقسام الموقع">
-   <a href="#schedule">الجدول</a><a href="#assignments">الواجبات</a><a href="#alerts">اللوحة</a><a href="#dept">القسم</a><a href="#tools">الأدوات</a><a href="#resources">المصادر</a>
+   <a href="#student-lookup">الاستعلام</a><a href="#schedule">الجدول</a><a href="#assignments">الواجبات</a><a href="#alerts">اللوحة</a><a href="#dept">القسم</a><a href="#tools">الأدوات</a><a href="#resources">المصادر</a>
   </nav>
   <button class="tg" id="themeBtn" type="button" aria-label="تبديل الوضع">◐</button>
  </div>
@@ -139,7 +154,7 @@ footer .t{font:700 17px var(--fh)}footer .c{margin-top:4px;color:#c3ccd5;font-si
     <div class="lbl" id="nxLbl"></div>
     <div class="cells"><div><b id="cdD">0</b><small>يوم</small></div><div><b id="cdH">0</b><small>ساعة</small></div><div><b id="cdM">0</b><small>دقيقة</small></div><div><b id="cdS">0</b><small>ثانية</small></div></div>
    </div>
-   <div class="btns"><a class="btn m" href="#schedule">جدول اليوم</a><a class="btn" id="tgBtn" href="#" target="_blank" rel="noopener">قنوات الشعبة</a></div>
+   <div class="btns"><a class="btn m" href="#student-lookup">تسلسلي والرسم</a><a class="btn" id="tgBtn" href="#" target="_blank" rel="noopener">قنوات الشعبة</a></div>
   </div>
   <svg class="eng" viewBox="0 0 400 400" role="img" aria-label="رسم محرك: مكبس وعمود مرفقي يدوران">
    <g fill="none" stroke="#9fb0c0" stroke-width="3">
@@ -157,6 +172,18 @@ footer .t{font:700 17px var(--fh)}footer .c{margin-top:4px;color:#c3ccd5;font-si
  </div>
 </section>
 <div class="haz" aria-hidden="true"></div>
+
+<section class="s" id="student-lookup"><div class="wrap">
+ <div class="sh"><b>00</b><h2>معرفة التسلسل ويوم الرسم الهندسي</h2><span>المرحلة الأولى صباحي (ج)</span></div>
+ <div class="plate lookup-box">
+  <form class="lookup-form" id="studentForm">
+   <input id="studentNameInput" type="search" placeholder="اكتب اسمك الثلاثي (مثال: احمد ماجد عزيز)" aria-label="الاسم الثلاثي للطالب" autocomplete="off">
+   <button class="lookup-btn" type="submit">بحث</button>
+  </form>
+  <p class="lookup-hint">التسلسلات (1 – 60): الرسم الهندسي يوم الاثنين · التسلسلات (61 – 121): الرسم الهندسي يوم الثلاثاء.</p>
+  <div class="lookup-res" id="studentResult" aria-live="polite"></div>
+ </div>
+</div></section>
 
 <section class="s" id="schedule"><div class="wrap">
  <div class="sh"><b>01</b><h2>جدول المحاضرات</h2><span id="todayLbl"></span></div>
@@ -214,7 +241,133 @@ footer .t{font:700 17px var(--fh)}footer .c{margin-top:4px;color:#c3ccd5;font-si
 
 <script>
 /* ===== عدّل البيانات من هنا فقط ===== */
-const CONFIG = { telegram: "https://mh50-p.github.io/co/" };   
+const CONFIG = { telegram: "https://mh50-p.github.io/co/" };
+
+/* قائمة طلبة المرحلة الأولى صباحي (ج) 2026-2027 (التسلسل 1-60 الاثنين، 61-121 الثلاثاء) */
+const STUDENTS = [
+  { seq: 1, name: "احمد الامين صفاء سليم" },
+  { seq: 2, name: "احمد عادل معلا حمود" },
+  { seq: 3, name: "احمد عزت عبدالرسول كاظم" },
+  { seq: 4, name: "احمد ماجد عزيز" },
+  { seq: 5, name: "اديان جمال محمد ناجي داود" },
+  { seq: 6, name: "انور هادي تفاح" },
+  { seq: 7, name: "جاسم محمد عباس عكلو" },
+  { seq: 8, name: "جعفر كاظم كامل عبد" },
+  { seq: 9, name: "جلال رحيم علي محمد" },
+  { seq: 10, name: "حسام احمد خلف" },
+  { seq: 11, name: "حسن رياض كاظم حالوب" },
+  { seq: 12, name: "حسن شهيد عبد الكريم عبد الرضا" },
+  { seq: 13, name: "حسن عباس خيري شاوش" },
+  { seq: 14, name: "حسن علي حسان" },
+  { seq: 15, name: "حسن فراس جبار ديوان" },
+  { seq: 16, name: "حسنين حيدر حسين عبد الامير" },
+  { seq: 17, name: "حسين احمد شنشول سكر" },
+  { seq: 18, name: "حسين حسن غازي شناوه" },
+  { seq: 19, name: "حسين عبد الامير توفيق" },
+  { seq: 20, name: "حسين عدنان مجيد" },
+  { seq: 21, name: "حسين عدي حسين عبد الرؤوف" },
+  { seq: 22, name: "حسين عزام عبد الحسين" },
+  { seq: 23, name: "حسين عقيل حليم مير علي" },
+  { seq: 24, name: "حسين علي عبد الحسين غضبان" },
+  { seq: 25, name: "حسين علي مفتاح" },
+  { seq: 26, name: "حسين محمد هادي جابر" },
+  { seq: 27, name: "حيدر ابراهيم عبد الامام جاسم" },
+  { seq: 28, name: "حيدر حسن عبد الله" },
+  { seq: 29, name: "حيدر عباس عبد الجليل طاهر" },
+  { seq: 30, name: "رضا فهد ناظم عامر" },
+  { seq: 31, name: "رضا قاسم حبتر" },
+  { seq: 32, name: "رقية جعفر كنعان" },
+  { seq: 33, name: "رقية ناظم جواد كاظم" },
+  { seq: 34, name: "روان ماجد محمد" },
+  { seq: 35, name: "زهراء عدي عاشور" },
+  { seq: 36, name: "زيد اسامه ارحيمه" },
+  { seq: 37, name: "زين العابدين حيدر غازي" },
+  { seq: 38, name: "زين العابدين عدنان كاظم علي" },
+  { seq: 39, name: "زينب علي زيارة عداي" },
+  { seq: 40, name: "سجاد ابراهيم حسن" },
+  { seq: 41, name: "سجاد اسعد زاجي هاشم" },
+  { seq: 42, name: "سجاد رعد كريم عبد الرضا" },
+  { seq: 43, name: "سجاد طالب صابر ضيدان" },
+  { seq: 44, name: "سجاد عصام ثابت" },
+  { seq: 45, name: "سيف الدين نعيم عبد الرضا" },
+  { seq: 46, name: "شبر محمد عبد المهدي عبد الزهرة" },
+  { seq: 47, name: "شيماء فهد راضي" },
+  { seq: 48, name: "صادق جعفر عباس" },
+  { seq: 49, name: "صادق مازن جميل مسيم" },
+  { seq: 50, name: "صالح عبد العزيز فيصل عبد الهادي" },
+  { seq: 51, name: "طه علي طه" },
+  { seq: 52, name: "طه علي طه" },
+  { seq: 53, name: "عباس بسام حسين علي" },
+  { seq: 54, name: "عباس بشير حرمل" },
+  { seq: 55, name: "عباس سعدي برهان" },
+  { seq: 56, name: "عباس سلام جاسم محمد" },
+  { seq: 57, name: "عباس غسان عدنان" },
+  { seq: 58, name: "عباس محمد عبد السيد حميد" },
+  { seq: 59, name: "عباس همام عباس فرج" },
+  { seq: 60, name: "عبد الرحمن منتظر عبد الصادق" },
+  { seq: 61, name: "عبد الله بلال عبد العظيم" },
+  { seq: 62, name: "عبد الله حسام عبد السادة" },
+  { seq: 63, name: "عبد الله رياض عبد الكريم" },
+  { seq: 64, name: "عبد الله عباس فاضل" },
+  { seq: 65, name: "عبد الله قصي علي" },
+  { seq: 66, name: "عبد الله مشرق طالب" },
+  { seq: 67, name: "عزالدين واثق صينخ" },
+  { seq: 68, name: "علاوي جواد كاظم علي" },
+  { seq: 69, name: "علي احمد زكي" },
+  { seq: 70, name: "علي تحسين كاظم" },
+  { seq: 71, name: "علي حمد إبراهيم هاشم" },
+  { seq: 72, name: "علي خلدون عبد المهدي عبد الله" },
+  { seq: 73, name: "علي خليل اسد" },
+  { seq: 74, name: "علي سعد محي" },
+  { seq: 75, name: "علي صاحب ثجيل جبر" },
+  { seq: 76, name: "علي طاهر داود سلمان" },
+  { seq: 77, name: "علي عبد الجليل مناتي مهدي" },
+  { seq: 78, name: "علي فلاح معروف" },
+  { seq: 79, name: "علي كريم راضي مزعل" },
+  { seq: 80, name: "علي محمد عبد لعيبي" },
+  { seq: 81, name: "علي همام حياوي راغب" },
+  { seq: 82, name: "علي يوسف محمد" },
+  { seq: 83, name: "غدير حسن عبود طارش" },
+  { seq: 84, name: "فاطمة بشير صبيح" },
+  { seq: 85, name: "فاطمة عبد الصاحب مجيد" },
+  { seq: 86, name: "فؤاد عماد سعيد" },
+  { seq: 87, name: "الكاظم جودت عبد الكاظم" },
+  { seq: 88, name: "كاظم مصطفى ضياء الدين" },
+  { seq: 89, name: "كرار حيدر عبد الكريم" },
+  { seq: 90, name: "كرار حيدر علي عبد السادة" },
+  { seq: 91, name: "كرار رافد عاشور" },
+  { seq: 92, name: "كرار عادل رؤوف فالح" },
+  { seq: 93, name: "كرار ناظم خلف فجر" },
+  { seq: 94, name: "كريم قاسم احمد محمد" },
+  { seq: 95, name: "مجتبى محمد عزيز كريم" },
+  { seq: 96, name: "محمد الباقر عقيل عبد الله ساري" },
+  { seq: 97, name: "محمد باقر صفاء حامد حسين" },
+  { seq: 98, name: "محمد سمير خريبط" },
+  { seq: 99, name: "محمد سمير عبد الله علي" },
+  { seq: 100, name: "محمد صدام حسين" },
+  { seq: 101, name: "محمد عبد الله حميد عزيز" },
+  { seq: 102, name: "محمد عدي ناصر عبود" },
+  { seq: 103, name: "محمد عقيل يحيى نعمة" },
+  { seq: 104, name: "محمد علاء طه" },
+  { seq: 105, name: "محمد علاء عبد مسلم" },
+  { seq: 106, name: "محمد ماجد كريم جاسم" },
+  { seq: 107, name: "محمد محسن حمدان مزبان" },
+  { seq: 108, name: "محمد مشتاق جبار عبد" },
+  { seq: 109, name: "محمد مصطفى حمزة" },
+  { seq: 110, name: "مرتجى اسعد فرج حمزة" },
+  { seq: 111, name: "مرتضى حسان مجيد حسين" },
+  { seq: 112, name: "مصطفى جواد كاظم" },
+  { seq: 113, name: "منار جلال حمدي" },
+  { seq: 114, name: "منتظر عبد الرحمن خطار" },
+  { seq: 115, name: "منتظر محمد عبد الحسين عباس" },
+  { seq: 116, name: "مهيمن عامر حسين عذير" },
+  { seq: 117, name: "مؤمل احمد ناصر" },
+  { seq: 118, name: "نصر الله عدنان عبد الحسين" },
+  { seq: 119, name: "نور الزهراء حسين علي حسون" },
+  { seq: 120, name: "يوسف مسلم خليل لومي" },
+  { seq: 121, name: "يوسف واثق توفيق" }
+];
+
 const ASSIGNMENTS = [
   {subject:"رياضيات", title:"امتحان", desc:"امتحان بالدوال استخراج الـ Domain و الـ Range", due:"2026-12-20T08:30"},
   {subject:"ميكانيك سكوني", title:"امتحان مع حل الاسئلة السبعة", desc:"امتحان من بداية الملزمة لغاية صفحة 13 غير داخلة بالامتحان بالاضافة الى حل المسائل 2.1 إلى 2.7 من الكتاب المنهجي", due:"2026-12-14T11:30"},
@@ -259,6 +412,68 @@ const fmtDate = d => d.toLocaleDateString(LOC,{weekday:"long",day:"numeric",mont
 const fmtTime = d => d.toLocaleTimeString(LOC,{hour:"2-digit",minute:"2-digit"});
 const DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس"];
 let query = "", subj = "", day = 0;
+
+/* توحيد النصوص العربية لمطابقة الاسم الثلاثي */
+function normName(str){
+  return String(str || "")
+    .trim()
+    .replace(/[\u064B-\u065F]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ؤ/g, "و")
+    .replace(/ئ/g, "ي")
+    .replace(/ء/g, "")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/\s+/g, " ");
+}
+
+function firstThreeWords(fullName){
+  return normName(fullName).split(" ").slice(0, 3).join(" ");
+}
+
+function getDrawingDay(seq){
+  return seq <= 60 ? "يوم الاثنين" : "يوم الثلاثاء";
+}
+
+function renderStudentLookup(rawInput){
+  const box = $("#studentResult");
+  const clean = normName(rawInput);
+  if (!clean){
+    box.innerHTML = `<div class="lookup-err">يرجى كتابة الاسم الثلاثي أولاً.</div>`;
+    return;
+  }
+  const matches = STUDENTS.filter(st => {
+    const fullNorm = normName(st.name);
+    const threeNorm = firstThreeWords(st.name);
+    return fullNorm === clean || threeNorm === clean;
+  });
+  if (!matches.length){
+    box.innerHTML = `<div class="lookup-err">لم يتم العثور على اسم ثلاثي مطابق لـ "${esc(rawInput.trim())}". تأكد من كتابة الاسم الثلاثي بشكل صحيح.</div>`;
+    return;
+  }
+  box.innerHTML = matches.map(st => {
+    const isMon = st.seq <= 60;
+    const dayClass = isMon ? "badge-mon" : "badge-tue";
+    const dayLabel = getDrawingDay(st.seq);
+    return `<div class="student-card">
+      <div class="student-stat"><small>الاسم في القائمة</small><strong>${esc(st.name)}</strong></div>
+      <div class="student-stat"><small>التسلسل في الشعبة</small><strong>#${esc(st.seq)}</strong></div>
+      <div class="student-stat"><small>مادة الرسم الهندسي</small><strong class="${dayClass}">${esc(dayLabel)}</strong></div>
+    </div>`;
+  }).join("");
+}
+
+$("#studentForm").addEventListener("submit", e => {
+  e.preventDefault();
+  renderStudentLookup($("#studentNameInput").value);
+});
+$("#studentNameInput").addEventListener("input", e => {
+  const val = e.target.value;
+  if (!val.trim()){ $("#studentResult").innerHTML = ""; return; }
+  if (normName(val).split(" ").length >= 3){
+    renderStudentLookup(val);
+  }
+});
 
 /* الوضع الفاتح/الداكن */
 try { const t = localStorage.getItem("th"); if (t) document.documentElement.dataset.theme = t; } catch(e) {}
@@ -337,7 +552,7 @@ $("#q").addEventListener("input", e => { query = e.target.value.trim(); renderAs
 
 /* التنبيهات */
 function renderAlerts(){
-  const s = [...ALERTS].sort((a,b) => b.date.localeCompare(a.date));
+  const s = [...ALERTS].sort((a,b) => new Date(b.date) - new Date(a.date));
   $("#topNote").hidden = !s.length;
   if (s.length) $("#noteTxt").textContent = "تنبيه: " + s[0].text;
   $("#board").innerHTML = s.map(a => `<div class="plate note"><time>${fmtDate(new Date(a.date + "T12:00"))}</time><p>${esc(a.text)}</p></div>`).join("");
