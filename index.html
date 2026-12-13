@@ -177,10 +177,10 @@ footer .t{font:700 17px var(--fh)}footer .c{margin-top:4px;color:#c3ccd5;font-si
  <div class="sh"><b>00</b><h2>معرفة التسلسل ويوم الرسم الهندسي</h2><span>المرحلة الأولى صباحي (ج)</span></div>
  <div class="plate lookup-box">
   <form class="lookup-form" id="studentForm">
-   <input id="studentNameInput" type="search" placeholder="اكتب اسمك الثلاثي (مثال: محمد ماجد كريم)" aria-label="الاسم الثلاثي للطالب" autocomplete="off">
+   <input id="studentNameInput" type="search" placeholder="اكتب اسمك الثنائي أو الثلاثي (مثال: محمد ماجد أو محمد ماجد كريم)" aria-label="الاسم الثنائي أو الثلاثي للطالب" autocomplete="off">
    <button class="lookup-btn" type="submit">بحث</button>
   </form>
-  <p class="lookup-hint">التسلسلات (1 – 60): الرسم الهندسي يوم الاثنين · التسلسلات (61 – 121): الرسم الهندسي يوم الثلاثاء.</p>
+  <p class="lookup-hint">يمكن البحث بالاسم الثنائي أو الثلاثي · التسلسلات (1 – 60): الرسم الهندسي يوم الاثنين · التسلسلات (61 – 121): الرسم الهندسي يوم الثلاثاء.</p>
   <div class="lookup-res" id="studentResult" aria-live="polite"></div>
  </div>
 </div></section>
@@ -413,7 +413,7 @@ const fmtTime = d => d.toLocaleTimeString(LOC,{hour:"2-digit",minute:"2-digit"})
 const DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس"];
 let query = "", subj = "", day = 0;
 
-/* توحيد النصوص العربية لمطابقة الاسم الثلاثي */
+/* توحيد النصوص العربية لمطابقة الاسم الثنائي والثلاثي والكامل */
 function normName(str){
   return String(str || "")
     .trim()
@@ -427,8 +427,8 @@ function normName(str){
     .replace(/\s+/g, " ");
 }
 
-function firstThreeWords(fullName){
-  return normName(fullName).split(" ").slice(0, 3).join(" ");
+function prefixName(fullName, wordCount){
+  return normName(fullName).split(" ").slice(0, wordCount).join(" ");
 }
 
 function getDrawingDay(seq){
@@ -439,18 +439,27 @@ function renderStudentLookup(rawInput){
   const box = $("#studentResult");
   const clean = normName(rawInput);
   if (!clean){
-    box.innerHTML = `<div class="lookup-err">يرجى كتابة الاسم الثلاثي أولاً.</div>`;
+    box.innerHTML = `<div class="lookup-err">يرجى كتابة الاسم الثنائي أو الثلاثي أولاً.</div>`;
     return;
   }
+  const wordCount = clean.split(" ").length;
+  if (wordCount < 2){
+    box.innerHTML = `<div class="lookup-err">يرجى كتابة اسمين على الأقل (الاسم الثنائي أو الثلاثي) لتحديد الطالب بدقة.</div>`;
+    return;
+  }
+
   const matches = STUDENTS.filter(st => {
     const fullNorm = normName(st.name);
-    const threeNorm = firstThreeWords(st.name);
-    return fullNorm === clean || threeNorm === clean;
+    const twoNorm = prefixName(st.name, 2);
+    const threeNorm = prefixName(st.name, 3);
+    return fullNorm === clean || threeNorm === clean || twoNorm === clean;
   });
+
   if (!matches.length){
-    box.innerHTML = `<div class="lookup-err">لم يتم العثور على اسم ثلاثي مطابق لـ "${esc(rawInput.trim())}". تأكد من كتابة الاسم الثلاثي بشكل صحيح.</div>`;
+    box.innerHTML = `<div class="lookup-err">لم يتم العثور على اسم مطابق لـ "${esc(rawInput.trim())}". تأكد من كتابة الاسم الثنائي أو الثلاثي بشكل صحيح.</div>`;
     return;
   }
+
   box.innerHTML = matches.map(st => {
     const isMon = st.seq <= 60;
     const dayClass = isMon ? "badge-mon" : "badge-tue";
@@ -470,7 +479,7 @@ $("#studentForm").addEventListener("submit", e => {
 $("#studentNameInput").addEventListener("input", e => {
   const val = e.target.value;
   if (!val.trim()){ $("#studentResult").innerHTML = ""; return; }
-  if (normName(val).split(" ").length >= 3){
+  if (normName(val).split(" ").length >= 2){
     renderStudentLookup(val);
   }
 });
