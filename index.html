@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ورشة الميكانيك – أولى شعبة C – جامعة البصرة</title>
-  <meta name="claude:search" content="موقع لطلبة المرحلة الأولى شعبة C في قسم الهندسة الميكانيكية، جامعة البصرة. يعرض جدول المحاضرات اليومي والواجبات وعدّاداً تنازلياً لأقرب موعد تسليم وتنبيهات القسم وأدوات هندسية. بتصميم ورشة صناعية بلون النحاس والفولاذ مع رسم محرك متحرك.">
+  <meta name="claude:search" content="موقع لطلبة المرحلة الأولى شعبة C في قسم الهندسة الميكانيكية، جامعة البصرة. يعرض جدول المحاضرات اليومي والواجبات وعدّاداً تنازلياً لأقرب موعد تسليم وتنبيهات القسم وأدوات هندسية وقولاً علمياً جديداً كل يوم لعلماء وفلاسفة مثل أينشتاين وسقراط ونيوتن. بتصميم ورشة صناعية بلون النحاس والفولاذ مع رسم محرك متحرك.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Changa:wght@500;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
@@ -409,6 +409,195 @@
 
     .plate::after {
       left: 8px;
+    }
+
+    /* Daily Quote */
+    .qcard {
+      margin: 0;
+      padding: 38px clamp(20px, 5vw, 52px) 22px;
+      overflow: hidden;
+      background-color: #141a21;
+      color: #eef1f4;
+      border: 1px solid #2c3743;
+      border-top: 4px solid var(--cu);
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        radial-gradient(circle at 10% 0%, rgba(255, 138, 61, 0.18), transparent 55%);
+      background-size: 26px 26px, 26px 26px, auto;
+    }
+
+    .qmark {
+      position: absolute;
+      top: -6px;
+      right: 26px;
+      font: 800 160px/1 var(--fh);
+      color: #ff8a3d;
+      opacity: 0.2;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .qcard blockquote {
+      position: relative;
+      margin: 0;
+      max-width: 32em;
+      font: 600 clamp(22px, 3.3vw, 34px)/1.8 var(--fh);
+      color: #fff;
+    }
+
+    .qmeta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+
+    .qav {
+      flex: none;
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 2px solid #ff8a3d;
+      background: #222c38;
+      color: #ff8a3d;
+      font: 800 26px var(--fh);
+    }
+
+    .qauth {
+      display: block;
+      font: 800 21px/1.3 var(--fh);
+      color: #fff;
+    }
+
+    .qrole {
+      color: #9fb0c0;
+      font-size: 14.5px;
+    }
+
+    .qbadge {
+      margin-inline-start: auto;
+      border: 1px solid #ff8a3d;
+      color: #ffb27d;
+      border-radius: 999px;
+      font-size: 13px;
+      padding: 0 12px;
+    }
+
+    .qbadge[hidden] {
+      display: none;
+    }
+
+    .qfoot {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px dashed #394655;
+    }
+
+    .qprog {
+      flex: 1 1 200px;
+      min-width: 150px;
+    }
+
+    .qbar {
+      height: 6px;
+      background: #222c38;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .qbar i {
+      display: block;
+      width: 0;
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #ff8a3d, #ffb27d);
+      transition: width 1s linear;
+    }
+
+    .qnext {
+      margin-top: 6px;
+      font-size: 14px;
+      color: #9fb0c0;
+    }
+
+    .qnext b {
+      display: inline-block;
+      direction: ltr;
+      font-family: var(--fh);
+      color: #ffb27d;
+    }
+
+    .qctl {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .qcount {
+      color: #9fb0c0;
+      font: 700 14px var(--fh);
+      direction: ltr;
+    }
+
+    .qb {
+      font: 700 14.5px var(--fb);
+      cursor: pointer;
+      padding: 5px 14px;
+      border-radius: 4px;
+      border: 1px solid #ff8a3d;
+      background: none;
+      color: #fff;
+    }
+
+    .qb:hover {
+      background: rgba(255, 138, 61, 0.2);
+    }
+
+    .qb[hidden] {
+      display: none;
+    }
+
+    @keyframes qIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .qcard.swap blockquote,
+    .qcard.swap .qmeta {
+      animation: qIn 0.6s ease both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .qcard.swap blockquote,
+      .qcard.swap .qmeta {
+        animation: none;
+      }
+
+      .qbar i {
+        transition: none;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .qmark {
+        font-size: 100px;
+        right: 16px;
+      }
     }
 
     /* Student Lookup */
@@ -855,6 +1044,7 @@
     <div class="wrap">
       <a class="brand" href="#top"><i>⚙</i> ورشة الميكانيك <small>– أولى C</small></a>
       <nav aria-label="أقسام الموقع">
+        <a href="#quote">قول اليوم</a>
         <a href="#student-lookup">الاستعلام</a>
         <a href="#schedule">الجدول</a>
         <a href="#assignments">الواجبات</a>
@@ -917,6 +1107,34 @@
     </section>
 
     <div class="haz" aria-hidden="true"></div>
+
+    <section class="s" id="quote">
+      <div class="wrap">
+        <div class="sh"><b>★</b><h2>قول اليوم</h2><span id="qDate"></span></div>
+        <figure class="plate qcard" id="qCard">
+          <div class="qmark" aria-hidden="true">“</div>
+          <blockquote id="qText"></blockquote>
+          <figcaption class="qmeta">
+            <div class="qav" id="qAv" aria-hidden="true"></div>
+            <div><span class="qauth" id="qAuth"></span><span class="qrole" id="qRole"></span></div>
+            <span class="qbadge" id="qBadge" hidden>نقل بالمعنى</span>
+          </figcaption>
+          <div class="qfoot">
+            <div class="qprog">
+              <div class="qbar" aria-hidden="true"><i id="qProg"></i></div>
+              <div class="qnext">يتغير القول بعد <b id="qLeft">00:00:00</b></div>
+            </div>
+            <div class="qctl">
+              <span class="qcount" id="qCount"></span>
+              <button class="qb" id="qPrev" type="button">السابق</button>
+              <button class="qb" id="qNextBtn" type="button">التالي</button>
+              <button class="qb" id="qToday" type="button" hidden>قول اليوم</button>
+              <button class="qb" id="qCopy" type="button">نسخ</button>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </section>
 
     <section class="s" id="student-lookup">
       <div class="wrap">
@@ -1302,6 +1520,7 @@
     const upcoming = () => ASSIGNMENTS.filter(a => !left(a.due).past).sort((a, b) => new Date(a.due) - new Date(b.due));
 
     function tick() {
+      qTick();
       const up = upcoming()[0];
       if (!up) {
         $("#nxLbl").textContent = "لا توجد مواعيد تسليم قريبة";
@@ -1391,6 +1610,83 @@
       $("#board").innerHTML = s.map(a => `<div class="plate note"><time>${fmtDate(new Date(a.date + "T12:00"))}</time><p>${esc(a.text)}</p></div>`).join("");
     }
 
+    /* ===== أقوال العلماء: أضف أو احذف كما تشاء (p: true = نقل بالمعنى) ===== */
+    const QUOTES = [
+      { q: "الخيال أهم من المعرفة، فالمعرفة محدودة، أما الخيال فيحتضن العالم كله.", a: "ألبرت أينشتاين", r: "فيزيائي · 1879 – 1955" },
+      { q: "الحياة التي لا تُمتحن لا تستحق أن تُعاش.", a: "سقراط", r: "فيلسوف يوناني · 470 – 399 ق.م" },
+      { q: "إن كنتُ قد رأيتُ أبعد من غيري، فلأنني وقفتُ على أكتاف عمالقة.", a: "إسحاق نيوتن", r: "فيزيائي ورياضي · 1643 – 1727" },
+      { q: "طالب الحق ليس من ينظر في كتب المتقدمين فيحسن الظن بها، بل من يتّهم ظنّه فيها ويتوقف فيما يفهمه عنها.", a: "ابن الهيثم", r: "عالم بصريات من البصرة · 965 – 1040 تقريباً", p: true },
+      { q: "لا شيء في الحياة يُخشى، بل يُفهم. والآن حان وقت أن نفهم أكثر لكي نخاف أقل.", a: "ماري كوري", r: "فيزيائية وكيميائية · 1867 – 1934", p: true },
+      { q: "المبدأ الأول ألا تخدع نفسك، وأنت أسهل شخص يمكن خداعه.", a: "ريتشارد فاينمان", r: "فيزيائي · 1918 – 1988" },
+      { q: "الرياضيات هي اللغة التي كُتب بها كتاب الكون.", a: "غاليليو غاليلي", r: "فلكي وفيزيائي · 1564 – 1642", p: true },
+      { q: "لا أملك موهبة خاصة، أنا فقط فضولي بشغف.", a: "ألبرت أينشتاين", r: "فيزيائي · 1879 – 1955" },
+      { q: "جذور التعليم مُرّة، لكن ثماره حلوة.", a: "أرسطو", r: "فيلسوف يوناني · 384 – 322 ق.م", p: true },
+      { q: "العبقرية واحد بالمئة إلهام وتسعة وتسعون بالمئة جهد وعرق.", a: "توماس إديسون", r: "مخترع · 1847 – 1931" },
+      { q: "لا شيء بالغ العجب بحيث يستحيل أن يكون حقاً، ما دام متفقاً مع قوانين الطبيعة.", a: "مايكل فاراداي", r: "فيزيائي وكيميائي · 1791 – 1867" },
+      { q: "بداية الفلسفة هي الدهشة.", a: "سقراط", r: "فيلسوف يوناني · 470 – 399 ق.م", p: true },
+      { q: "أرى نفسي كطفل يلهو على شاطئ البحر، بينما محيط الحقيقة العظيم يمتد أمامي لم يُكتشف.", a: "إسحاق نيوتن", r: "فيزيائي ورياضي · 1643 – 1727" },
+      { q: "حين تستطيع أن تقيس ما تتحدث عنه وتعبّر عنه بالأرقام، فأنت تعرف شيئاً عنه.", a: "اللورد كلفن", r: "فيزيائي · 1824 – 1907" },
+      { q: "الحظ يبتسم للعقل المستعد.", a: "لويس باستور", r: "كيميائي وعالم أحياء · 1822 – 1895" },
+      { q: "الحياة مثل ركوب الدراجة، فلكي تحافظ على توازنك عليك أن تواصل الحركة.", a: "ألبرت أينشتاين", r: "فيزيائي · 1879 – 1955" },
+      { q: "أعطني نقطة ارتكاز وسأحرّك الأرض.", a: "أرخميدس", r: "رياضي ومهندس · 287 – 212 ق.م تقريباً", p: true },
+      { q: "تذكّر أن تنظر إلى النجوم لا إلى قدميك.", a: "ستيفن هوكينغ", r: "فيزيائي · 1942 – 2018" },
+      { q: "المعرفة قوة.", a: "فرانسيس بيكون", r: "فيلسوف وعالم · 1561 – 1626" },
+      { q: "لا أعلم إلا أنني لا أعلم شيئاً.", a: "سقراط", r: "فيلسوف يوناني · 470 – 399 ق.م", p: true },
+      { q: "ما لا أستطيع أن أبنيه، لا أفهمه.", a: "ريتشارد فاينمان", r: "فيزيائي · 1918 – 1988" },
+      { q: "أنا أفكر، إذن أنا موجود.", a: "رينيه ديكارت", r: "فيلسوف ورياضي · 1596 – 1650" },
+      { q: "الشيء المهم ألا تتوقف عن التساؤل.", a: "ألبرت أينشتاين", r: "فيزيائي · 1879 – 1955" }
+    ];
+
+    const dayNo = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+    let qDay = dayNo(), qOff = 0;
+    const qIdx = () => (((qDay + qOff) % QUOTES.length) + QUOTES.length) % QUOTES.length;
+
+    function renderQuote(animate) {
+      const q = QUOTES[qIdx()];
+      $("#qText").textContent = q.q;
+      $("#qAuth").textContent = q.a;
+      $("#qRole").textContent = q.r;
+      $("#qAv").textContent = q.a.replace(/^ال/, "").charAt(0);
+      $("#qBadge").hidden = !q.p;
+      $("#qDate").textContent = qOff ? "تصفّح الأقوال" : fmtDate(new Date());
+      $("#qToday").hidden = !qOff;
+      $("#qCount").textContent = (qIdx() + 1) + " / " + QUOTES.length;
+      if (animate) {
+        const c = $("#qCard");
+        c.classList.remove("swap");
+        void c.offsetWidth;
+        c.classList.add("swap");
+      }
+    }
+
+    function qTick() {
+      if (dayNo() !== qDay) {
+        qDay = dayNo();
+        qOff = 0;
+        renderQuote(true);
+      }
+      const n = new Date();
+      const s = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+      const e = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1);
+      const t = Math.floor((e - n) / 1000), z = x => String(x).padStart(2, "0");
+      $("#qLeft").textContent = z(Math.floor(t / 3600)) + ":" + z(Math.floor(t % 3600 / 60)) + ":" + z(t % 60);
+      $("#qProg").style.width = ((n - s) / (e - s) * 100).toFixed(2) + "%";
+    }
+
+    $("#qPrev").addEventListener("click", () => { qOff--; renderQuote(true); });
+    $("#qNextBtn").addEventListener("click", () => { qOff++; renderQuote(true); });
+    $("#qToday").addEventListener("click", () => { qOff = 0; renderQuote(true); });
+    $("#qCopy").addEventListener("click", async () => {
+      const q = QUOTES[qIdx()], b = $("#qCopy");
+      try {
+        await navigator.clipboard.writeText("“" + q.q + "” — " + q.a);
+        b.textContent = "تم النسخ ✓";
+      } catch (e) {
+        b.textContent = "تعذّر النسخ";
+      }
+      setTimeout(() => { b.textContent = "نسخ"; }, 1500);
+    });
+
     const UNITS = {
       "الطول": { mm: 0.001, cm: 0.01, m: 1, "in": 0.0254, ft: 0.3048 },
       "الضغط": { Pa: 1, kPa: 1e3, MPa: 1e6, bar: 1e5, psi: 6894.757, atm: 101325 },
@@ -1479,6 +1775,7 @@
     renderChips();
     renderAssignments();
     renderAlerts();
+    renderQuote(false);
     tick();
     setInterval(tick, 1000);
     setInterval(renderAssignments, 60000);
