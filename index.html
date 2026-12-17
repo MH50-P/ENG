@@ -2403,13 +2403,6 @@
 
   sec("nowS", "هسه", '<div id="now"></div>');
   $("#quote").before($("#nowS"));
-  sec("calc", "حاسبة الغيابات والمعدل", `<div class="tools">
-   <div class="plate tool"><h3>الغيابات</h3>
-    <div class="row">${inp("aH","ساعات المادة أسبوعياً",2)}${inp("aW","أسابيع الفصل",15)}</div>
-    <div class="row">${inp("aM","ساعات غيابك",0)}${inp("aL","الحد المسموح %",10)}</div>
-    <div class="out" id="aO" dir="rtl"></div></div>
-   <div class="plate tool"><h3>المعدل</h3><div id="gR"></div>
-    <button class="chip" id="gAdd" type="button">أضف مادة</button><div class="out" id="gO" dir="rtl"></div></div></div>`);
   sec("lab", "مختبر السكوني", `<div class="plate tool"><p>اسحب رأس السهم لتغيير مقدار القوة واتجاهها، واسحب النقطة على العتبة لتغيير موقعها.</p>
    <svg id="stat" viewBox="0 0 400 270" role="img" aria-label="عتبة بسيطة عليها قوتان"></svg><div class="out" id="sR" dir="rtl"></div></div>`);
   sec("gloss", "قاموس المصطلحات", `<div class="plate tool">
@@ -2428,7 +2421,7 @@
      </details>
    </div>
    <div id="gQuiz" class="gq" hidden></div></div>`);
-  document.querySelector("nav").insertAdjacentHTML("afterbegin", '<a href="#nowS">هسه</a><a href="#calc">الحاسبة</a><a href="#lab">المختبر</a><a href="#gloss">القاموس</a>');
+  document.querySelector("nav").insertAdjacentHTML("afterbegin", '<a href="#nowS">هسه</a><a href="#lab">المختبر</a><a href="#gloss">القاموس</a>');
 
   /* ===== لوحة هسه ===== */
   const mins = t => { let [h, m] = t.split(":").map(Number); if (h < 7) h += 12; return h * 60 + m; };
@@ -2447,25 +2440,6 @@
     $("#now").innerHTML = card("المحاضرة الحالية", cur?.r, cur ? "تخلص بعد " + dur(cur.left) : "") +
       card("المحاضرة الجاية", next, next ? "تبدي بعد " + dur(after) : "");
   }
-
-  /* ===== الغيابات والمعدل ===== */
-  function absence() {
-    const [h, w, m, l] = ["aH","aW","aM","aL"].map(i => +$("#" + i).value);
-    const total = h * w, max = total * l / 100;
-    $("#aO").textContent = !total ? "أدخل الساعات" : m > max ? `تجاوزت الحد: ${(m / total * 100).toFixed(1)}%` : `غيابك ${(m / total * 100).toFixed(1)}% وباقي لك ${+(max - m).toFixed(1)} ساعة`;
-  }
-  const gRow = n => $("#gR").insertAdjacentHTML("beforeend", `<div class="row"><input value="${n}" aria-label="المادة"><input type="number" min="0" max="100" placeholder="الدرجة" aria-label="الدرجة"><input type="number" min="1" value="2" aria-label="الوحدات" title="الوحدات"></div>`);
-  ["رياضيات","ميكانيك سكوني","الرسم الهندسي","حاسوب","اللغة العربية"].forEach(gRow);
-  function gpa() {
-    let s = 0, u = 0;
-    $("#gR").querySelectorAll(".row").forEach(r => {
-      const [, g, w] = r.querySelectorAll("input");
-      if (g.value !== "") { s += g.value * w.value; u += +w.value; }
-    });
-    $("#gO").textContent = u ? `المعدل: ${(s / u).toFixed(2)} (${u} وحدة)` : "اكتب الدرجة، والخانة الأخيرة عدد الوحدات";
-  }
-  $("#gAdd").onclick = () => gRow("مادة");
-  $("#calc").addEventListener("input", () => { absence(); gpa(); });
 
   /* ===== مختبر السكوني ===== */
   const F = [{ x: 130, dx: 0, dy: -80 }, { x: 260, dx: 40, dy: -60 }], svg = $("#stat"), Y = 190;
@@ -2638,8 +2612,219 @@
     c.addEventListener("pointerleave", () => { c.style.transform = ""; });
   });
 
-  alerts(); now(); absence(); gpa(); statics(); gTabs(); gList();
+  alerts(); now(); statics(); gTabs(); gList();
   setInterval(() => { now(); alerts(); }, 15000);
+  })();
+  </script>
+  <!-- ركن التسلية: قرعة · معلومة هندسية -->
+  <script>
+  (() => {
+    const sec = (id, title, body) => $("#resources").insertAdjacentHTML("beforebegin",
+      `<section class="s" id="${id}"><div class="wrap"><div class="sh"><h2>${title}</h2></div>${body}</div></section>`);
+    sec("fun", "ركن التسلية", `<div class="tools">
+      <div class="plate tool"><h3>قرعة الشعبة 🎲</h3>
+        <div class="out" id="lotO" dir="rtl" style="text-align:center;font-size:21px">اضغط واسحب اسم</div>
+        <div class="row" style="margin-top:10px"><button type="button" class="chip" id="lotGo" style="padding:6px">اسحب</button></div>
+        <small class="l">للمزح أو لاختيار متطوع للسبورة.</small></div>
+      <div class="plate tool"><h3>هل تعلم؟ ⚙</h3>
+        <p id="factT" style="min-height:5.4em;margin:0 0 10px"></p>
+        <button type="button" class="chip" id="factGo" style="padding:6px">معلومة ثانية</button></div></div>`);
+    document.querySelector("nav").insertAdjacentHTML("beforeend", '<a href="#fun">التسلية</a>');
+
+    /* قرعة */
+    let rolling = false;
+    $("#lotGo").onclick = () => {
+      if (rolling) return; rolling = true;
+      const out = $("#lotO"); let n = 0, wait = 50;
+      (function step() {
+        const s = STUDENTS[Math.random() * STUDENTS.length | 0];
+        out.textContent = s.name; n++;
+        if (n < 28) { wait += 6; setTimeout(step, wait); }
+        else { out.textContent = "🎉 " + s.name + " (#" + s.seq + ")"; rolling = false; }
+      })();
+    };
+
+    /* معلومات */
+    const FACTS = [
+      "أول محرك احتراق داخلي رباعي الأشواط ناجح صنعه نيكولاوس أوتو سنة 1876، ولهذا يسمّى دورة أوتو.",
+      "الفولاذ أقوى من الحديد النقي لأن إضافة نسبة قليلة من الكربون تعيق انزلاق طبقات الذرات فوق بعضها.",
+      "برج إيفل يعلو في الصيف حوالي 15 سم لأن الحديد يتمدد بالحرارة.",
+      "أرخميدس اكتشف قاعدة الطفو وهو في الحمّام، ويقال إنه خرج يصرخ: وجدتها!",
+      "محرك الديزل لا يحتاج شمعة قدح، فالهواء المضغوط تسخن حرارته حتى يشتعل الوقود بمجرد حقنه.",
+      "ابن الهيثم ابن البصرة هو أحد مؤسسي علم البصريات، وشرح الرؤية بأن الضوء يدخل العين لا يخرج منها.",
+      "في الهندسة، معامل الأمان يعني أن القطعة تُصمَّم لتتحمل أحمالاً أكبر بكثير من الحمل المتوقع.",
+      "الجسور المعلّقة تعتمد على الشد في الكيبلات، بينما الأقواس الحجرية تعتمد على الضغط.",
+      "جسم الإنسان يولّد قدرة حرارية تقارب 100 واط وهو جالس، أي مثل مصباح قديم.",
+      "عزم الدوران يُقاس بنيوتن.متر، وهو نفسه وحدة الشغل لكنهما كميتان مختلفتان فيزيائياً.",
+      "الحدافة في المحرك تخزّن طاقة حركية لتنعّم الدوران بين أشواط الاحتراق.",
+      "المثلث هو الشكل الوحيد الذي لا يتشوه بدون كسر أضلاعه، ولهذا تعتمد الجملونات والجسور عليه."
+    ];
+    let fi = Math.random() * FACTS.length | 0;
+    const fact = () => { $("#factT").textContent = FACTS[fi]; fi = (fi + 1) % FACTS.length; };
+    $("#factGo").onclick = fact; fact();
+  })();
+  </script>
+  <!-- حركة وانسيابية وأنيميشن -->
+  <style>
+  .hero{position:relative;overflow:hidden}
+  .hero .wrap{position:relative;z-index:1}
+  .hgear{position:absolute;pointer-events:none;opacity:.13;animation:hspin 46s linear infinite}
+  .hgear.r{animation-direction:reverse;animation-duration:30s}
+  @keyframes hspin{to{rotate:360deg}}
+  .hero h1 em{background:linear-gradient(90deg,#ff8a3d,#ffd166,#ff8a3d);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 4s linear infinite}
+  @keyframes shim{to{background-position:-200% 0}}
+  .engbox{transition:translate .25s ease-out}
+  header.top{transition:box-shadow .3s}
+  header.top.sc{box-shadow:0 8px 24px rgba(0,0,0,.4)}
+  .sh h2{position:relative}
+  .sh h2::after{content:"";position:absolute;right:0;bottom:-7px;height:3px;width:0;background:var(--cu);border-radius:2px;transition:width .8s cubic-bezier(.2,.8,.2,1) .35s}
+  .sh.in h2::after{width:100%}
+  @keyframes pop{from{opacity:0;transform:translateY(18px) scale(.97)}}
+  .lec .plate,.board .note,.tl .as,.student-card,#gList .gw{animation:pop .5s cubic-bezier(.2,.8,.2,1) backwards}
+  .cells b.tk{animation:tk .35s ease}
+  @keyframes tk{from{opacity:.25;transform:translateY(-35%)}}
+  .btn,.tab,.chip,.qb,.lookup-btn{position:relative;overflow:hidden}
+  .btn,.lookup-btn,.qb{transition:translate .2s ease-out,filter .2s,background .2s}
+  .rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);pointer-events:none}
+  #fxNet{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+  .qcard,.tool{transition:transform .25s ease-out}
+  @media (prefers-reduced-motion:reduce){.hgear,.hero h1 em{animation:none}.sh h2::after{width:100%;transition:none}.lec .plate,.board .note,.tl .as,.student-card,#gList .gw,.cells b.tk{animation:none}}
+  </style>
+  <script>
+  (() => {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
+    if (calm) return;
+
+    /* تأخير متدرّج للعناصر */
+    document.head.insertAdjacentHTML("beforeend", "<style>" + Array.from({ length: 14 }, (_, i) =>
+      `.lec .plate:nth-child(${i + 1}),.board .note:nth-child(${i + 1}),.tl .as:nth-child(${i + 1}),#gList .gw:nth-child(${i + 1}){animation-delay:${i * 55}ms}`).join("") + "</style>");
+
+    /* تروس الخلفية في الواجهة */
+    const gp = (t, r) => Array.from({ length: t * 4 }, (_, i) => { const a = i / (t * 4) * 6.2832, k = i % 4 < 2 ? r : r * .84; return (r + Math.cos(a) * k).toFixed(1) + "," + (r + Math.sin(a) * k).toFixed(1); }).join(" ");
+    const mk = (sz, t, css, cls) => `<svg class="hgear ${cls}" style="${css}" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><polygon points="${gp(t, sz / 2 - 2)}" fill="none" stroke="#ff8a3d" stroke-width="3"/><circle cx="${sz / 2}" cy="${sz / 2}" r="${sz * .22}" fill="none" stroke="#ff8a3d" stroke-width="3"/></svg>`;
+    $(".hero").insertAdjacentHTML("afterbegin", mk(300, 20, "left:-90px;top:-70px", "") + mk(190, 13, "left:140px;top:150px", "r") + mk(240, 16, "right:-60px;bottom:-80px", "r"));
+
+    /* باراليكس الماوس بالواجهة */
+    if (fine) {
+      const hero = $(".hero"), eb = $(".engbox");
+      hero.addEventListener("pointermove", e => { const r = hero.getBoundingClientRect(); eb.style.translate = ((e.clientX - r.left) / r.width - .5) * 22 + "px " + ((e.clientY - r.top) / r.height - .5) * 16 + "px"; });
+      hero.addEventListener("pointerleave", () => { eb.style.translate = ""; });
+    }
+
+    /* ظل الهيدر عند التمرير */
+    const hd = $("header.top");
+    addEventListener("scroll", () => hd.classList.toggle("sc", scrollY > 20), { passive: true });
+
+    /* حركة الثواني */
+    new MutationObserver(() => { const b = $("#cdS"); b.classList.remove("tk"); void b.offsetWidth; b.classList.add("tk"); }).observe($("#cdS"), { childList: true });
+
+    /* موجة عند الضغط على الأزرار */
+    addEventListener("pointerdown", e => {
+      const b = e.target.closest(".btn,.tab,.chip,.qb,.lookup-btn"); if (!b) return;
+      const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2, s = document.createElement("span");
+      s.className = "rip"; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+      b.append(s); s.animate([{ transform: "scale(0)", opacity: .6 }, { transform: "scale(1)", opacity: 0 }], { duration: 600, easing: "ease-out" }).onfinish = () => s.remove();
+    });
+
+    /* أزرار مغناطيسية + ميلان البطاقات */
+    if (fine) {
+      document.querySelectorAll(".btn,.lookup-btn,.qb").forEach(b => {
+        b.addEventListener("pointermove", e => { const r = b.getBoundingClientRect(); b.style.translate = (e.clientX - r.left - r.width / 2) * .22 + "px " + (e.clientY - r.top - r.height / 2) * .3 + "px"; });
+        b.addEventListener("pointerleave", () => { b.style.translate = ""; });
+      });
+      document.querySelectorAll(".qcard,.tool").forEach(c => {
+        c.addEventListener("pointermove", e => { const r = c.getBoundingClientRect(); c.style.transform = `perspective(900px) rotateX(${((e.clientY - r.top) / r.height - .5) * -4}deg) rotateY(${((e.clientX - r.left) / r.width - .5) * 5}deg)`; });
+        c.addEventListener("pointerleave", () => { c.style.transform = ""; });
+      });
+    }
+
+    /* تفكيك الحروف لعناوين الأقسام */
+    const L = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي";
+    const io = new IntersectionObserver(es => es.forEach(en => {
+      if (!en.isIntersecting) return; io.unobserve(en.target);
+      const el = en.target, txt = el.textContent, t0 = performance.now();
+      (function step(now) {
+        const p = Math.min(1, (now - t0) / 700), k = Math.floor(p * txt.length);
+        el.textContent = [...txt].map((c, i) => c === " " || i < k ? c : L[Math.random() * L.length | 0]).join("");
+        if (p < 1) requestAnimationFrame(step); else el.textContent = txt;
+      })(t0);
+    }), { threshold: .6 });
+    document.querySelectorAll(".sh h2").forEach(h => io.observe(h));
+
+    /* شبكة نقاط متحركة */
+    const cv = document.createElement("canvas"); cv.id = "fxNet"; document.body.append(cv);
+    const g = cv.getContext("2d"); let W, H, mx = -999, my = -999, ps = [], on = true;
+    const size = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; ps = Array.from({ length: W < 700 ? 26 : 55 }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35 })); };
+    size(); addEventListener("resize", size);
+    addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; }, { passive: true });
+    document.addEventListener("visibilitychange", () => { on = !document.hidden; if (on) loop(); });
+    function loop() {
+      if (!on) return; g.clearRect(0, 0, W, H);
+      for (const p of ps) {
+        p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1;
+        g.fillStyle = "rgba(255,138,61,.45)"; g.beginPath(); g.arc(p.x, p.y, 1.8, 0, 6.3); g.fill();
+        for (const q of [...ps, { x: mx, y: my }]) { const d = Math.hypot(p.x - q.x, p.y - q.y); if (d < 120 && d > 0) { g.strokeStyle = `rgba(255,138,61,${.16 * (1 - d / 120)})`; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.stroke(); } }
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+  })();
+  </script>
+  <!-- لمسات جمالية وتفاعلية -->
+  <style>
+  #fxBar{position:fixed;top:env(safe-area-inset-top,0px);right:0;height:3px;width:0;background:linear-gradient(270deg,#ff8a3d,#ffd166);z-index:40;pointer-events:none;box-shadow:0 0 10px #ff8a3d}
+  #fxGlow{position:fixed;left:0;top:0;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;background:radial-gradient(circle,rgba(255,138,61,.16),transparent 65%);pointer-events:none;z-index:5;opacity:0;transition:opacity .3s}
+  #fxTop{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:50px;height:50px;border-radius:50%;border:2px solid var(--cu);background:var(--head);color:var(--cu);font-size:26px;line-height:1;cursor:pointer;z-index:40;display:grid;place-items:center;opacity:0;translate:0 20px;pointer-events:none;transition:opacity .3s,translate .3s,box-shadow .3s}
+  #fxTop.on{opacity:1;translate:none;pointer-events:auto}
+  #fxTop:hover{box-shadow:0 0 18px var(--cu)}
+  #fxTop span{display:block;transition:transform .1s linear}
+  .rv{opacity:0;translate:0 26px;transition:opacity .6s ease,translate .6s cubic-bezier(.2,.8,.2,1)}
+  .rv.in{opacity:1;translate:none}
+  .fields .plate.rv{transition:opacity .6s ease,translate .6s cubic-bezier(.2,.8,.2,1),transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+  .lec .plate,.board .note,.res a{transition:transform .2s,box-shadow .2s,border-color .2s}
+  .lec .plate:hover,.board .note:hover,.res a:hover{transform:translateY(-4px);box-shadow:0 10px 22px rgba(0,0,0,.2),0 2px 0 var(--cu)}
+  .fxSpark{position:fixed;width:7px;height:7px;margin:-3px 0 0 -3px;border-radius:50%;pointer-events:none;z-index:200}
+  @media (prefers-reduced-motion:reduce){.rv{opacity:1;translate:none;transition:none}#fxGlow{display:none}}
+  </style>
+  <script>
+  (() => {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
+    document.body.insertAdjacentHTML("beforeend", '<div id="fxBar"></div><div id="fxGlow"></div><button id="fxTop" type="button" aria-label="للأعلى"><span>⚙</span></button>');
+    const bar = document.getElementById("fxBar"), top = document.getElementById("fxTop"), gear = top.firstChild;
+    let busy = false;
+    const onScroll = () => { if (busy) return; busy = true; requestAnimationFrame(() => {
+      const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
+      bar.style.width = (h > 0 ? y / h * 100 : 0) + "%";
+      top.classList.toggle("on", y > 500);
+      if (!calm) gear.style.transform = `rotate(${y / 4}deg)`;
+      busy = false; }); };
+    addEventListener("scroll", onScroll, { passive: true }); onScroll();
+    top.onclick = () => scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+
+    if (!calm && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
+      document.querySelectorAll("section.s .sh, .qcard, .lookup-box, .fields .plate, .tool, .res a").forEach((el, i) => {
+        el.classList.add("rv"); el.style.transitionDelay = (i % 4) * 70 + "ms"; io.observe(el);
+        setTimeout(() => { el.style.transitionDelay = ""; }, 1500 + (i % 4) * 70);
+      });
+    }
+
+    if (fine && !calm) {
+      const g = document.getElementById("fxGlow");
+      addEventListener("pointermove", e => { g.style.opacity = 1; g.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; }, { passive: true });
+      document.addEventListener("pointerleave", () => { g.style.opacity = 0; });
+    }
+
+    if (!calm) addEventListener("pointerdown", e => {
+      if (e.target.closest("input,select,textarea")) return;
+      for (let i = 0; i < 8; i++) {
+        const s = document.createElement("i"), a = i / 8 * 6.283 + Math.random() * .5, d = 24 + Math.random() * 28;
+        s.className = "fxSpark"; s.style.left = e.clientX + "px"; s.style.top = e.clientY + "px"; s.style.background = ["#ffd166", "#ff8a3d", "#fff3b0"][i % 3];
+        document.body.append(s);
+        s.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(.2)`, opacity: 0 }], { duration: 550, easing: "ease-out" }).onfinish = () => s.remove();
+      }
+    });
   })();
   </script>
 </body>
