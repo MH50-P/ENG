@@ -2309,8 +2309,8 @@
     ["sF", "sA"].forEach(id => $("#" + id).addEventListener("input", calcStress));
     ["pT", "pN"].forEach(id => $("#" + id).addEventListener("input", calcPower));
     $("#tgBtn").href = CONFIG.telegram;
-    $("#resList").innerHTML = RESOURCES.map(r => `<a class="plate" href="${esc(r.u)}" target="_blank" rel="noopener"><b>${esc(r.t)}</b><span>${esc(r.d)}</span></a>`).join("");
-    $("#yr").textContent = new Date().getFullYear();
+    $("#resList").innerHTML = RESOURCES.map(r => `<a class="plate" href="${r.u}" target="_blank" rel="noopener"><b>${esc(r.t)}</b><span>${esc(r.d)}</span></a>`).join("");
+  
     {
       const g = new Date().getDay();
       day = g <= 4 ? g : 0;
