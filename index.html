@@ -2825,5 +2825,64 @@
     });
   })();
   </script>
+    <!-- إبداعات الطلبة: ملفات من صنع طلاب الشعبة مع حفظ الحقوق -->
+  <style>
+  #works .wk{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  #works .wk .plate{padding:18px 20px;border-inline-start:6px solid var(--cu);display:flex;flex-direction:column;gap:6px}
+  #works .wk small{color:var(--cu);font-weight:700;font-size:14.5px}
+  #works .wk h3{font-size:20px}
+  #works .wk p{margin:0;color:var(--mute);font-size:15.5px}
+  #works .wk .by{color:var(--ink);font-weight:700;font-size:15px;border-top:1px dashed var(--line);padding-top:8px;margin-top:4px}
+  #works .wk .acts{display:flex;gap:8px;margin-top:auto;padding-top:10px}
+  #works .wk .acts a{flex:1;text-align:center;text-decoration:none;font:700 15px var(--fb);padding:6px 10px;border-radius:4px;border:2px solid var(--cu);color:var(--ink)}
+  #works .wk .acts a.m{background:var(--cu);color:#fff}
+  #works .wk .acts a:hover{filter:brightness(1.1)}
+  #works .wk .add{border-style:dashed;justify-content:center;text-align:center}
+  #works .wk .add h3{color:var(--cu)}
+  </style>
+  <script>
+  (() => {
+    /* ===== أضف ملف جديد من هنا فقط ===== */
+    const WORKS = [
+      {
+        title: "ملخص قوانين الفيزياء – Chapter 2",
+        subject: "الفيزياء",
+        desc: "الحركة في بعد واحد: السقوط الحر، التعجيل والتباطؤ، قوانين الحركة، والعلاقة البيانية بين الموقع والزمن.",
+        author: "P°=M SH",            /* ← اكتب اسم صاحبة الملف هنا */
+        file: "works/physics-ch2-summary.pdf",
+        date: "2026-12-18"
+      }
+    ];
+    /* ==================================== */
+
+    const sec = $("#fun") || $("#resources");
+    sec.insertAdjacentHTML("beforebegin",
+      `<section class="s" id="works"><div class="wrap">
+        <div class="sh"><h2>إبداعات الطلبة</h2><span id="wCount"></span></div>
+        <p style="margin:-8px 0 16px;color:var(--mute)">ملفات وملخصات من صنع زملائكم، وحقوقها محفوظة لأصحابها. سوّي ملف مفيد وبيّض وجه الشعبة.</p>
+        <div class="wk" id="wList"></div>
+      </div></section>`);
+    document.querySelector("nav").insertAdjacentHTML("beforeend", '<a href="#works">إبداعات الطلبة</a>');
+
+    $("#wCount").textContent = WORKS.length + " ملف";
+    $("#wList").innerHTML = WORKS.map(w =>
+      `<article class="plate">
+        <small>${esc(w.subject)}</small>
+        <h3>${esc(w.title)}</h3>
+        <p>${esc(w.desc)}</p>
+        <div class="by">© إعداد الطالبة: ${esc(w.author)}<br><span style="font-weight:400;color:var(--mute);font-size:14px">جميع الحقوق محفوظة لصاحبة الملف</span></div>
+        <div class="acts">
+          <a class="m" href="${esc(w.file)}" target="_blank" rel="noopener">فتح الملف</a>
+          <a href="${esc(w.file)}" download>تحميل</a>
+        </div>
+      </article>`).join("") +
+      `<article class="plate add">
+        <h3>ملفك يبقى هنا ✨</h3>
+        <p>سويت ملخص أو ملزمة أو حلول أسئلة؟ دزها على كروب الشعبة او لمحمد ماجد وتنضاف باسمك وحقوقك محفوظة.</p>
+        <div class="acts"><a class="m" href="${esc(CONFIG.telegram)}" target="_blank" rel="noopener">ارفع ملفك</a></div>
+      </article>`;
+  })();
+  </script>
+
 </body>
 </html>
