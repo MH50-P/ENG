@@ -3154,6 +3154,221 @@
 })();
 </script>
 <!-- ===== نهاية احتفال الحفلة ===== -->
+<!-- ===== أسماء الطلبة نجوم طايرة والطالبات فراشات: الصقه بعد سكربت الحفلة وقبل </body> ===== -->
+<style>
+#ppNames{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+</style>
+<script>
+(() => {
+  const root = document.getElementById("pp");
+  if (!root || typeof STUDENTS === "undefined") return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  /* ===== تسلسلات الطالبات (عدّلها إذا تغيّرت القائمة) ===== */
+  const FEMALE = new Set([32, 33, 34, 35, 39, 47, 84, 85, 113, 119, 133]);
+  /* ======================================================= */
+
+  const cv = document.createElement("canvas");
+  cv.id = "ppNames";
+  cv.setAttribute("aria-hidden", "true");
+  root.insertBefore(cv, document.getElementById("ppUI"));
+  const g = cv.getContext("2d");
+
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = a => a[Math.random() * a.length | 0];
+  const shuffle = a => {
+    a = [...a];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.random() * (i + 1) | 0;
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const short = n => String(n).trim().replace(/\s+/g, " ").split(" ").slice(0, 3).join(" ");
+
+  const boys = STUDENTS.filter(s => !FEMALE.has(s.seq));
+  const girls = STUDENTS.filter(s => FEMALE.has(s.seq));
+  const bags = { star: [], fly: [] };
+  const next = kind => {
+    if (!bags[kind].length) bags[kind] = shuffle(kind === "star" ? boys : girls);
+    return bags[kind].pop();
+  };
+
+  const STAR_COLS = ["#fff3b0", "#ffd166", "#ffb27d", "#ffffff", "#9fe3ff"];
+  const FLY_COLS = ["#ff7eb6", "#c58cff", "#ffb347", "#5ec8ff", "#ff8a8a"];
+
+  let W = 0, H = 0, items = [], raf = 0, running = false, last = 0, spawnT = 0;
+
+  function size() {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * d; cv.height = H * d;
+    g.setTransform(d, 0, 0, d, 0, 0);
+  }
+
+  function make(kind) {
+    const s = next(kind);
+    if (!s) return null;
+    const small = W < 700;
+    const it = {
+      kind, name: short(s.name),
+      x: rnd(40, W - 40), y: rnd(60, H - 60),
+      a: rnd(0, Math.PI * 2), t: 0, life: rnd(9, 14), ph: rnd(0, 6.3),
+      w: 0, wt: 0, f: rnd(0, 6.3), rot: rnd(0, 6.3),
+      col: kind === "star" ? pick(STAR_COLS) : pick(FLY_COLS)
+    };
+    if (kind === "star") {
+      it.sp = rnd(14, 34); it.r = small ? rnd(6, 9) : rnd(8, 12); it.spin = rnd(-1, 1);
+    } else {
+      it.sp = rnd(34, 60); it.r = small ? rnd(9, 12) : rnd(11, 15);
+    }
+    return it;
+  }
+
+  function label(it, al) {
+    g.save();
+    g.globalAlpha = al;
+    g.font = `700 ${W < 700 ? 13 : 15}px Tajawal, Tahoma, sans-serif`;
+    g.textAlign = "center";
+    g.direction = "rtl";
+    g.shadowColor = it.kind === "star" ? "#ff8a3d" : "#c58cff";
+    g.shadowBlur = 8;
+    g.fillStyle = "#ffffff";
+    g.fillText(it.name, it.x, it.y + it.r + 18);
+    g.restore();
+  }
+
+  function drawStar(it, al) {
+    g.save();
+    g.translate(it.x, it.y);
+    g.rotate(it.rot);
+    g.globalAlpha = al;
+    const r = it.r * (1 + 0.15 * Math.sin(it.t * 4 + it.ph));
+    g.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const ang = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * 0.45 : r;
+      g.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr);
+    }
+    g.closePath();
+    g.fillStyle = it.col;
+    g.shadowColor = "#ffd166";
+    g.shadowBlur = 14;
+    g.fill();
+    g.restore();
+    label(it, al);
+  }
+
+  function drawFly(it, al) {
+    const s = it.r, wing = Math.abs(Math.cos(it.f)) * 0.85 + 0.15;
+    g.save();
+    g.translate(it.x, it.y);
+    g.rotate(it.a + Math.PI / 2);
+    g.globalAlpha = al;
+    g.shadowColor = it.col;
+    g.shadowBlur = 10;
+    for (const side of [-1, 1]) {
+      g.save();
+      g.scale(side * wing, 1);
+      g.fillStyle = it.col;
+      g.beginPath(); g.ellipse(s * 0.7, -s * 0.35, s * 0.7, s * 0.5, -0.5, 0, Math.PI * 2); g.fill();
+      g.globalAlpha = al * 0.8;
+      g.beginPath(); g.ellipse(s * 0.5, s * 0.5, s * 0.45, s * 0.35, 0.4, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }
+    g.globalAlpha = al;
+    g.shadowBlur = 0;
+    g.strokeStyle = "#f5eaff";
+    g.lineWidth = 2;
+    g.lineCap = "round";
+    g.beginPath(); g.moveTo(0, -s * 0.7); g.lineTo(0, s * 0.7); g.stroke();
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(0, -s * 0.7); g.lineTo(-s * 0.3, -s * 1.05);
+    g.moveTo(0, -s * 0.7); g.lineTo(s * 0.3, -s * 1.05);
+    g.stroke();
+    g.restore();
+    label(it, al);
+  }
+
+  function update(it, dt) {
+    it.t += dt;
+    if (it.kind === "star") {
+      it.a += Math.sin(it.t * 0.7 + it.ph) * 0.5 * dt;
+      it.rot += it.spin * dt;
+    } else {
+      it.wt -= dt;
+      if (it.wt <= 0) { it.w = rnd(-2.6, 2.6); it.wt = rnd(0.6, 1.6); }
+      it.a += it.w * dt;
+      it.f += 14 * dt;
+    }
+    const v = it.kind === "star" ? it.sp : it.sp * (0.75 + 0.25 * Math.sin(it.t * 3 + it.ph));
+    it.x += Math.cos(it.a) * v * dt;
+    it.y += Math.sin(it.a) * v * dt;
+    const m = 30;
+    if (it.x < m || it.x > W - m || it.y < m || it.y > H - m) {
+      it.x = Math.max(m, Math.min(W - m, it.x));
+      it.y = Math.max(m, Math.min(H - m, it.y));
+      it.a = Math.atan2(H / 2 - it.y, W / 2 - it.x) + rnd(-0.7, 0.7);
+    }
+  }
+
+  function frame(now) {
+    if (!running) return;
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - last) / 1000 || 0);
+    last = now;
+    g.clearRect(0, 0, W, H);
+
+    const small = W < 700;
+    const maxStar = Math.min(small ? 9 : 16, boys.length);
+    const maxFly = Math.min(small ? 3 : 5, girls.length);
+    spawnT -= dt;
+    if (spawnT <= 0) {
+      spawnT = 0.4;
+      const ns = items.filter(i => i.kind === "star").length;
+      const nf = items.length - ns;
+      const kind = nf < maxFly && (ns >= maxStar || Math.random() < 0.3) ? "fly" : (ns < maxStar ? "star" : null);
+      if (kind) { const it = make(kind); if (it) items.push(it); }
+    }
+
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      if (it.t >= it.life) { items.splice(i, 1); continue; }
+      update(it, dt);
+      const al = Math.max(0, Math.min(1, it.t / 1.2, (it.life - it.t) / 1.5));
+      if (it.kind === "star") drawStar(it, al); else drawFly(it, al);
+    }
+  }
+
+  function start() {
+    if (running) return;
+    size();
+    running = true; last = 0; spawnT = 0; items = [];
+    raf = requestAnimationFrame(frame);
+  }
+  function stop() {
+    if (!running) return;
+    running = false;
+    cancelAnimationFrame(raf);
+    items = [];
+    g.clearRect(0, 0, W, H);
+  }
+  function sync() {
+    const c = root.classList;
+    if (c.contains("v") && c.contains("show")) start(); else stop();
+  }
+
+  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["class"] });
+  addEventListener("resize", () => { if (running) size(); });
+  document.addEventListener("visibilitychange", () => {
+    if (!running) return;
+    if (document.hidden) cancelAnimationFrame(raf);
+    else { last = 0; raf = requestAnimationFrame(frame); }
+  });
+  sync();
+})();
+</script>
+<!-- ===== نهاية أسماء النجوم والفراشات ===== -->
 
 </body>
 </html>
