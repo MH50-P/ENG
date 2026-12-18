@@ -1754,7 +1754,7 @@
     ];
 
     const ASSIGNMENTS = [
-      { subject: "رياضيات", title: "امتحان", desc: "امتحان بالدوال استخراج الـ Domain و الـ Range", due: "2026-12-23T08:30" },
+      { subject: "رياضيات", title: "امتحان", desc: "امتحان بالدوال استخراج الـ Domain و الـ Range", due: "2026-12-23T10:30" },
       { subject: "ديمقراطية وحقوق الانسان", title: "تقرير", desc: "تقرير", due: "2026-12-24T10:30" },
       { subject: "الفيزياء", title: "كوز", desc: "امتحان كوز الملزمة الاولى والثانية (Lecture 1 و Lecture 2 )", due: "2026-12-24T12:30" },
       { subject: "اللغة العربية", title: "تقرير", desc: "تقرير عملي (بخط اليد) المواضيع موجودة بكلاس روم او الصف الالكتروني اقل عدد لكتابة التقرير هو (6 صفحات) مدة الكتابة 14 يوم اسبوعين", due: "2026-12-27T10:30" }
@@ -1764,7 +1764,7 @@
       ["الأحد", "08:30 – 10:30", "رياضيات", "م.م فاطمة حميد", "قاعة 3"],
       ["الأحد", "10:30 – 12:30", "اللغة العربية", "م.م ماهر إسماعيل", "قاعة 3"],
       ["الاثنين", "11:30 – 02:30", "ميكانيك سكوني", "د. رحيم خزعل", "قاعة 3"],
-      ["الثلاثاء", "08:30 – 12:30", "الرسم الهندسي", "—", "مرسم الميكانيك"],27
+      ["الثلاثاء", "08:30 – 12:30", "الرسم الهندسي", "—", "مرسم الميكانيك"],
       ["الثلاثاء", "12:30 – 02:30", "حاسوب I", "د. حسنين ابراهيم", "قاعة 3"],
       ["الأربعاء", "08:30 – 10:30", "ميكانيك سكوني", "د. رحيم خزعل", "قاعة 5 كيمياوي"],
       ["الأربعاء", "10:30 – 12:30", "رياضيات", "م.م فاطمة حميد", "قاعة 4 مكتبة"],
@@ -2358,7 +2358,7 @@
   }
 
   /* ===== القاموس ===== */
-  #gList{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-top:14px}
+  #gList,.glist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-top:14px}
   .gw{padding:12px 16px;display:flex;align-items:center;gap:10px}
   .gw .m{flex:1;min-width:0}
   .gw b{display:block;font:700 18px var(--fh);direction:ltr;text-align:right}
@@ -2535,7 +2535,7 @@
     if (qz.i >= qz.list.length) {
       const miss = qz.list.filter((_, i) => qz.res[i] === false);
       q.innerHTML = `<div class="gscore" dir="ltr">${qz.score} / ${qz.list.length}</div>
-        ${miss.length ? `<p><b>كلمات تحتاج مراجعة:</b></p><div id="gList">${miss.map(w => `<div class="plate gw"><div class="m"><b>${esc(w.en)}</b><span>${esc(w.ar)}</span></div></div>`).join("")}</div>` : "<p style='text-align:center'>ممتاز! كل إجاباتك صحيحة.</p>"}
+        ${miss.length ? `<p><b>كلمات تحتاج مراجعة:</b></p><div class="glist">${miss.map(w => `<div class="plate gw"><div class="m"><b>${esc(w.en)}</b><span>${esc(w.ar)}</span></div></div>`).join("")}</div>` : "<p style='text-align:center'>ممتاز! كل إجاباتك صحيحة.</p>"}
         <div class="row" style="margin-top:14px"><button type="button" class="chip" data-d="${qz.dir}" style="flex:1">اختبار جديد</button><button type="button" class="chip" data-d="" style="flex:1">تغيير الاتجاه</button></div>`;
       return;
     }
