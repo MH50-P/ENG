@@ -3216,5 +3216,87 @@
 </script>
 <!-- ===== نهاية احتفال الحفلة ===== -->
 
+<!-- ===== تحديث: التنبيهات + الجدول + وين واصلين ===== -->
+<style>
+#prog .pg{display:grid;gap:26px 16px;grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}
+#prog .it{display:flex;flex-direction:column;align-items:center;text-align:center}
+#prog svg{width:130px;height:130px;position:relative;z-index:1}
+#prog .gr{transform-origin:75px 75px;transition:transform 1.2s cubic-bezier(.3,1.4,.5,1)}
+#prog .it:hover .gr,#prog .it:focus .gr{transform:rotate(72deg)}
+#prog rect{fill:var(--line)}
+#prog rect.on{fill:var(--cu)}
+#prog text{fill:var(--ink);font:800 26px var(--fh);direction:ltr}
+#prog .rope{width:2px;height:22px;background:var(--mute);margin-top:-8px}
+#prog .tag2{width:100%;flex:1;background:var(--head);color:#eef1f4;padding:26px 16px 18px;position:relative;
+  clip-path:polygon(18% 0,82% 0,100% 16px,100% calc(100% - 16px),82% 100%,18% 100%,0 calc(100% - 16px),0 16px);
+  transform-origin:top center;transition:transform .35s}
+#prog .tag2::before{content:"";position:absolute;top:8px;left:calc(50% - 5px);width:10px;height:10px;border-radius:50%;background:var(--bg)}
+#prog .it:nth-child(odd) .tag2{transform:rotate(1.5deg)}
+#prog .it:nth-child(even) .tag2{transform:rotate(-1.5deg)}
+#prog .it:hover .tag2,#prog .it:focus .tag2{transform:none}
+#prog h3{font-size:19px;color:#ffb27d}
+#prog p{margin:6px 0 0;font-size:15.5px;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){#prog .gr,#prog .tag2{transition:none}}
+</style>
+<script>
+(() => {
+  /* ===== وين واصلين: عدّل من هنا فقط =====
+     text = الكلام اللي يظهر
+     percent = نسبة الإنجاز من 0 إلى 100 (خليها null إذا ما تريد نسبة) */
+  const PROGRESS = [
+    { subject: "رياضيات",              text: "لم يُحدَّد بعد", percent: null },
+    { subject: "ميكانيك سكوني",        text: "لم يُحدَّد بعد", percent: null },
+    { subject: "الفيزياء",             text: "لم يُحدَّد بعد", percent: null },
+    { subject: "الكيمياء",             text: "لم يُحدَّد بعد", percent: null },
+    { subject: "الرسم الهندسي",        text: "لم يُحدَّد بعد", percent: null },
+    { subject: "حاسوب I",              text: "لم يُحدَّد بعد", percent: null },
+    { subject: "اللغة العربية",        text: "لم يُحدَّد بعد", percent: null },
+    { subject: "الديمقراطية وحقوق الإنسان", text: "لم يُحدَّد بعد", percent: null }
+  ];
+
+  /* ===== التنبيهات: بدون وقت انتهاء ===== */
+  ALERTS.forEach(a => a.end = "2099-01-01");
+  const note = $("#topNote"), msg = (CONFIG.topNotice || "").trim();
+  Object.defineProperty(note, "hidden", { configurable: true, get: () => note.hasAttribute("hidden"), set() {} });
+  note.toggleAttribute("hidden", !msg);
+  if (msg) $("#noteTxt").textContent = "تنبيه: " + msg;
+  $("#board").innerHTML = [...ALERTS].sort((a, b) => b.date.localeCompare(a.date))
+    .map(a => `<div class="plate note"><time>${fmtDate(new Date(a.date + "T12:00"))}</time><p>${esc(a.text)}</p></div>`).join("");
+
+  /* ===== الجدول الجديد ===== */
+  SCHEDULE.splice(0, SCHEDULE.length,
+    ["الأحد", "08:30 – 10:30", "رياضيات", "م.م فاطمة حميد", "قاعة 3"],
+    ["الأحد", "10:30 – 12:30", "اللغة العربية", "م.م ماهر إسماعيل", "قاعة 3"],
+    ["الاثنين", "08:30 – 11:30", "الرسم الهندسي", "تسلسل 1 – 60", "مرسم المواد"],
+    ["الاثنين", "11:30 – 02:30", "ميكانيك سكوني", "د. رحيم خزعل", "قاعة 3"],
+    ["الثلاثاء", "08:30 – 12:30", "الرسم الهندسي", "تسلسل 61 – 135", "مرسم الميكانيك"],
+    ["الثلاثاء", "12:30 – 02:30", "حاسوب I", "د. حسين إبراهيم", "قاعة 3"],
+    ["الأربعاء", "08:30 – 10:30", "ميكانيك سكوني", "د. رحيم خزعل", "قاعة 3"],
+    ["الأربعاء", "10:30 – 12:30", "رياضيات", "م.م فاطمة حميد", "قاعة 3"],
+    ["الأربعاء", "12:30 – 02:30", "علوم تطبيقية – كيمياء", "د. تحسين علي", "قاعة 3"],
+    ["الخميس", "08:30 – 10:30", "مختبر برمجة حاسبات", "—", "—"],
+    ["الخميس", "10:30 – 12:30", "ديمقراطية وحقوق الإنسان", "د. بسيم عبدالكاظم", "قاعة 3"],
+    ["الخميس", "12:30 – 02:30", "علوم تطبيقية – فيزياء", "د. عقيل محسن", "قاعة 3"]
+  );
+  renderLectures();
+
+  /* ===== قسم وين واصلين ===== */
+  const gear = p => {
+    const lit = p == null ? 0 : Math.round(p / 100 * 20);
+    const teeth = Array.from({ length: 20 }, (_, i) =>
+      `<rect class="${i < lit ? "on" : ""}" x="69" y="4" width="12" height="22" rx="3" transform="rotate(${i * 18} 75 75)"/>`).join("");
+    return `<svg viewBox="0 0 150 150" aria-hidden="true"><g class="gr">${teeth}<circle cx="75" cy="75" r="52" fill="none" stroke="var(--cu)" stroke-width="3" stroke-dasharray="10 7"/></g>
+      <polygon points="75,37 108,56 108,94 75,113 42,94 42,56" fill="var(--panel)" stroke="var(--mute)" stroke-width="3"/>
+      <text x="75" y="84" text-anchor="middle">${p == null ? "⚙" : p + "%"}</text></svg>`;
+  };
+  $("#assignments").insertAdjacentHTML("beforebegin",
+    `<section class="s" id="prog"><div class="wrap"><div class="sh"><h2>وين واصلين بالمادة</h2></div><div class="pg">${
+      PROGRESS.map(m => `<article class="it" tabindex="0">${gear(m.percent)}<div class="rope"></div>
+        <div class="tag2"><h3>${esc(m.subject)}</h3><p>${esc(m.text)}</p></div></article>`).join("")
+    }</div></div></section>`);
+  document.querySelector('nav a[href="#assignments"]').insertAdjacentHTML("beforebegin", '<a href="#prog">وين واصلين</a>');
+})();
+</script>
+<!-- ===== نهاية التحديث ===== -->
 </body>
 </html>
