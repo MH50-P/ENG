@@ -2847,6 +2847,15 @@
     /* ===== أضف ملف جديد من هنا فقط ===== */
     const WORKS = [
       {
+        title: "واجهة تقرير جاهزة",
+        subject: "عام",
+        desc: "غلاف تقرير لقسم الهندسة الميكانيكية، املأ العنوان واسمك والمرحلة والدراسة والتسلسل.",
+        author: "محمد ماجد كريم",
+        male: true,
+        file: "report-cover.pdf",
+        date: "2026-12-22"
+      },
+      {
         title: "ملخص قوانين الفيزياء – Chapter 2",
         subject: "الفيزياء",
         desc: "الحركة في بعد واحد: السقوط الحر، التعجيل والتباطؤ، قوانين الحركة، والعلاقة البيانية بين الموقع والزمن.",
@@ -2872,7 +2881,7 @@
         <small>${esc(w.subject)}</small>
         <h3>${esc(w.title)}</h3>
         <p>${esc(w.desc)}</p>
-        <div class="by">© إعداد الطالبة: ${esc(w.author)}<br><span style="font-weight:400;color:var(--mute);font-size:14px">جميع الحقوق محفوظة لصاحبة الملف</span></div>
+        <div class="by">© إعداد ${w.male ? "الطالب" : "الطالبة"}: ${esc(w.author)}<br><span style="font-weight:400;color:var(--mute);font-size:14px">جميع الحقوق محفوظة ${w.male ? "لصاحب" : "لصاحبة"} الملف</span></div>
         <div class="acts">
           <a class="m" href="${esc(w.file)}" target="_blank" rel="noopener">فتح الملف</a>
           <a href="${esc(w.file)}" download>تحميل</a>
