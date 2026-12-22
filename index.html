@@ -3307,5 +3307,39 @@
 })();
 </script>
 <!-- ===== نهاية التحديث ===== -->
+<!-- ===== قائمة الثلاث خطوط ===== -->
+<style>
+header.top .brand{margin-inline-end:auto}
+#menuBtn{width:44px;height:40px;padding:0;border:1px solid var(--cu);border-radius:8px;background:none;cursor:pointer;position:relative;flex:none}
+#menuBtn span{position:absolute;left:11px;right:11px;height:2.5px;border-radius:2px;background:var(--headink);top:calc(50% - 1.25px);transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .2s}
+#menuBtn span:nth-child(1){transform:translateY(-7px)}
+#menuBtn span:nth-child(3){transform:translateY(7px)}
+#menuBtn[aria-expanded="true"] span:nth-child(1){transform:rotate(45deg)}
+#menuBtn[aria-expanded="true"] span:nth-child(2){opacity:0}
+#menuBtn[aria-expanded="true"] span:nth-child(3){transform:rotate(-45deg)}
+header.top nav{position:absolute;top:100%;inset-inline:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;padding:14px max(18px,calc((100% - 1064px)/2));max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-y:auto;background:var(--head);border-bottom:3px solid var(--cu);box-shadow:0 18px 30px rgba(0,0,0,.35);visibility:hidden;opacity:0;clip-path:inset(0 0 100% 0);transition:clip-path .45s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility 0s .45s}
+header.top nav.open{visibility:visible;opacity:1;clip-path:inset(0 0 -40px 0);transition:clip-path .45s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility 0s}
+header.top nav a{display:block;padding:10px 14px;border-inline-start:3px solid var(--cu);background:rgba(255,255,255,.06);opacity:0;transform:translateY(-12px);transition:opacity .25s,transform .3s,background .2s}
+header.top nav.open a{opacity:1;transform:none;transition-delay:calc(var(--i)*30ms),calc(var(--i)*30ms),0s}
+header.top nav a:hover{background:rgba(255,138,61,.25)}
+@media (prefers-reduced-motion:reduce){#menuBtn span,header.top nav,header.top nav a{transition:none!important}}
+</style>
+<script>
+(() => {
+  const hd = document.querySelector("header.top"), nav = hd.querySelector("nav");
+  nav.id = "siteNav";
+  nav.insertAdjacentHTML("beforebegin", '<button id="menuBtn" type="button" aria-controls="siteNav" aria-expanded="false" aria-label="القائمة"><span></span><span></span><span></span></button>');
+  const btn = hd.querySelector("#menuBtn");
+  const set = open => {
+    if (open) nav.querySelectorAll("a").forEach((a, i) => a.style.setProperty("--i", i));
+    nav.classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", open);
+  };
+  btn.addEventListener("click", () => set(!nav.classList.contains("open")));
+  nav.addEventListener("click", e => { if (e.target.closest("a")) set(false); });
+  document.addEventListener("click", e => { if (!hd.contains(e.target)) set(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("open")) { set(false); btn.focus(); } });
+})();
+</script>
 </body>
 </html>
