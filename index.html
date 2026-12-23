@@ -3374,5 +3374,132 @@ header.top nav.busy a:not(.tight){opacity:0;transform:translateY(60px) rotate(va
   document.addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("open")) { set(false); btn.focus(); } });
 })();
 </script>
+<!-- ===== احتفال مولد الإمام علي (ع) | ينتهي 2026-12-23 الساعة 11:59 ليلاً بتوقيت العراق ===== -->
+<!-- للتجربة بعد انتهاء الوقت: أضف ?ali=1 بآخر الرابط -->
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<style>
+#al{position:fixed;inset:0;z-index:600;direction:rtl;overflow:hidden;background:radial-gradient(circle at 50% 45%,#1d3a2b 0,#0b1a13 50%,#030805 100%);transition:opacity .8s}
+#al.off{opacity:0;pointer-events:none}
+#al canvas{position:absolute;inset:0;width:100%;height:100%}
+#al::after{content:"";position:absolute;inset:12px;border:1px solid rgba(232,198,106,.4);pointer-events:none}
+#alV{position:absolute;left:0;right:0;bottom:17%;text-align:center;padding:0 20px;color:#f3df9e;font:700 clamp(20px,5.5vw,32px)/1.9 Amiri,serif;opacity:0;transition:opacity .9s}
+#alT{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:#fbeec2;opacity:0;transform:translateY(24px);visibility:hidden;transition:all 1.2s;text-shadow:0 0 24px rgba(232,198,106,.55)}
+#alT small{font:700 clamp(22px,6vw,32px) "Aref Ruqaa",Amiri,serif}
+#alT b{font:700 clamp(68px,20vw,150px)/1.5 "Aref Ruqaa",Amiri,serif}
+#alT span{font:700 clamp(24px,7vw,48px)/1.8 Amiri,serif}
+#al.end #alT{opacity:1;transform:none;visibility:visible}
+#al.verse #alV{opacity:1}
+#alX,#alP{font:700 16px Tajawal,sans-serif;cursor:pointer;border-radius:99px;border:1px solid #e8c66a}
+#alX{position:absolute;z-index:2;bottom:calc(30px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);white-space:nowrap;padding:10px 26px;background:rgba(232,198,106,.14);color:#fbeec2}
+#alP{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:46;padding:10px 16px;background:#0b1a13;color:#fbeec2}
+</style>
+<script>
+(() => {
+  const END = new Date("2026-12-23T23:59:00+03:00").getTime();
+  const test = new URLSearchParams(location.search).has("ali");
+  if (!test && Date.now() >= END) return;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let root, pill, raf, timers = [];
+
+  const stop = () => { cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = []; };
+  const close = () => {
+    if (!root) return;
+    const r = root; root = null; stop(); r.classList.add("off");
+    document.documentElement.style.overflow = "";
+    setTimeout(() => r.remove(), 800);
+  };
+
+  function open() {
+    if (root) return;
+    root = document.createElement("div"); root.id = "al";
+    root.innerHTML = '<canvas></canvas><div id="alV">لا فتى إلا علي، لا سيف إلا ذو الفقار</div><div id="alT"><small>١٣ رجب</small><b>مبارك</b><span>ولادة أمير المؤمنين<br>الإمام علي عليه السلام</span></div><button id="alX" type="button">دخول الموقع</button>';
+    document.body.append(root);
+    document.documentElement.style.overflow = "hidden";
+    root.querySelector("#alX").onclick = close;
+    if (calm) { root.classList.add("end"); return; }
+
+    const cv = root.querySelector("canvas"), c = cv.getContext("2d");
+    const d = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+    cv.width = W * d; cv.height = H * d; c.scale(d, d);
+    const N = W < 600 ? 1800 : 3200, R = Math.min(W, H);
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const P = Array.from({ length: N }, () => ({ x: rnd(0, W), y: rnd(0, H), tx: rnd(0, W), ty: rnd(0, H), k: rnd(.025, .08), s: rnd(1, 2.4), f: rnd(0, 6.3) }));
+
+    /* نرسم الشكل بلوحة مخفية ثم نوزّع الذرات على نقاطه */
+    const shape = draw => {
+      const o = document.createElement("canvas"); o.width = W; o.height = H;
+      const x = o.getContext("2d"); x.fillStyle = "#fff"; draw(x);
+      const a = x.getImageData(0, 0, W, H).data, pts = [];
+      for (let j = 0; j < H; j += 3) for (let i = 0; i < W; i += 3) if (a[(j * W + i) * 4 + 3] > 128) pts.push([i, j]);
+      if (!pts.length) return;
+      P.forEach(p => { const q = pts[Math.random() * pts.length | 0]; p.tx = q[0] + rnd(-1.5, 1.5); p.ty = q[1] + rnd(-1.5, 1.5); });
+    };
+    const name = x => {
+      x.font = `700 ${R * .48}px "Aref Ruqaa", Amiri, serif`;
+      x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("علي", W / 2, H * .45);
+    };
+    /* ذو الفقار: نصل برأسين */
+    const sword = x => {
+      const s = Math.min(H * .58, W * 1.2) / 400;
+      x.translate(W / 2, H * .41); x.scale(s, s);
+      x.beginPath();
+      x.moveTo(-17, -105); x.lineTo(17, -105);
+      x.bezierCurveTo(22, 20, 14, 120, 34, 200);
+      x.quadraticCurveTo(4, 160, 0, 95);
+      x.quadraticCurveTo(-10, 160, -38, 195);
+      x.bezierCurveTo(-20, 110, -14, 20, -17, -105);
+      x.fill();
+      x.fillRect(-48, -122, 96, 17);
+      x.fillRect(-9, -185, 18, 65);
+      x.beginPath(); x.arc(6, -190, 15, 0, 6.3); x.fill();
+    };
+
+    const loop = t => {
+      raf = requestAnimationFrame(loop);
+      c.clearRect(0, 0, W, H);
+      /* نجمة ثمانية تدور بالخلفية */
+      c.strokeStyle = "rgba(232,198,106,.14)"; c.lineWidth = 1;
+      for (const [r, v] of [[R * .46, 1], [R * .38, -1]]) {
+        c.save(); c.translate(W / 2, H * .45); c.rotate(t / 14000 * v);
+        for (let i = 0; i < 2; i++) { c.rotate(Math.PI / 4); c.strokeRect(-r * .8, -r * .8, r * 1.6, r * 1.6); }
+        c.beginPath(); c.arc(0, 0, r * 1.13, 0, 6.3); c.stroke(); c.restore();
+      }
+      const fade = root && root.classList.contains("end");
+      P.forEach((p, i) => {
+        p.x += (p.tx - p.x) * p.k; p.y += (p.ty - p.y) * p.k;
+        c.globalAlpha = (fade ? .35 : .9) * (.7 + .3 * Math.sin(t / 300 + p.f));
+        c.fillStyle = i % 4 ? "#f2c94c" : "#fff4cf";
+        c.fillRect(p.x + Math.sin(t / 700 + p.f) * 1.5, p.y, p.s, p.s);
+      });
+      c.globalAlpha = 1;
+    };
+
+    const at = (ms, fn) => timers.push(setTimeout(() => root && fn(), ms));
+    const start = () => {
+      if (!root || timers.length) return;
+      raf = requestAnimationFrame(loop);
+      at(700, () => shape(name));
+      at(4600, () => { shape(sword); root.classList.add("verse"); });
+      at(9200, () => {
+        P.forEach(p => { p.tx = rnd(0, W); p.ty = rnd(0, H); p.k = rnd(.01, .03); });
+        root.classList.remove("verse"); root.classList.add("end");
+      });
+    };
+    /* ننتظر الخط العربي، وإذا تأخر نبدأ بعد ثانيتين ونص */
+    Promise.race([document.fonts.load('700 100px "Aref Ruqaa"', "علي"), new Promise(r => setTimeout(r, 2500))]).then(start, start);
+  }
+
+  const boot = () => {
+    pill = document.createElement("button");
+    pill.id = "alP"; pill.type = "button"; pill.textContent = "تهنئة ١٣ رجب";
+    pill.onclick = open; document.body.append(pill);
+    open();
+    if (!test) {
+      const w = setInterval(() => { if (Date.now() >= END) { clearInterval(w); close(); pill.remove(); } }, 1000);
+    }
+  };
+  boot();
+})();
+</script>
 </body>
 </html>
