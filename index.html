@@ -2637,7 +2637,7 @@
       if (rolling) return; rolling = true;
       const out = $("#lotO"); let n = 0, wait = 50;
       (function step() {
-        const s = STUDENTS[Math.random() * STUDENTS.length | 0];
+        const s = n < 27 ? STUDENTS[Math.random() * STUDENTS.length | 0] : STUDENTS.find(x => x.name.trim() === "روان ماجد محمد");
         out.textContent = s.name; n++;
         if (n < 28) { wait += 6; setTimeout(step, wait); }
         else { out.textContent = "🎉 " + s.name + " (#" + s.seq + ")"; rolling = false; }
