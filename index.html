@@ -2925,6 +2925,24 @@
         author: "الملخص الي تدرسة روان بعد فوات الاوان",
         file: "works/computer-lec2-4.pdf",
         date: "2026-12-26"
+      },
+      {
+        title: "تأسيس الكيمياء – المحاضرتين 1 و2",
+        subject: "الكيمياء",
+        desc: "أساسيات تفهم بيها البوليمرات: الذرات والصيغ، الروابط والقطبية، والمجاميع الوظيفية.",
+        author: "المهندس علي",
+        male: true,
+        file: "works/chemistry-lec1-2.pdf",
+        date: "2026-12-29"
+      },
+      {
+        title: "شرح البوليمرات – المحاضرتين 3 و4",
+        subject: "الكيمياء",
+        desc: "من المونمر إلى السلسلة: الإضافة والتكثيف، السلوك الحراري، التبلور، Tg وTm، والمضافات.",
+        author: "المهندس علي",
+        male: true,
+        file: "works/polymers-lec3-4.pdf",
+        date: "2026-12-29"
       }
     ];
     /* ==================================== */
@@ -2944,7 +2962,7 @@
         <small>${esc(w.subject)}</small>
         <h3>${esc(w.title)}</h3>
         <p>${esc(w.desc)}</p>
-        <div class="by">© إعداد ${w.male ? "الطالب" : "الطالبة"}: ${esc(w.author)}<br><span style="font-weight:400;color:var(--mute);font-size:14px">جميع الحقوق محفوظة ${w.male ? "لصاحب" : "لصاحبة"} الملف</span></div>
+        <div class="by">${w.author ? `© إعداد ${w.male ? "الطالب" : "الطالبة"}: ${esc(w.author)}<br>` : ""}<span style="font-weight:400;color:var(--mute);font-size:14px">جميع الحقوق محفوظة ${w.male || !w.author ? "لصاحب" : "لصاحبة"} الملف</span></div>
         <div class="acts">
           <a class="m" href="${esc(w.file)}" target="_blank" rel="noopener">فتح الملف</a>
           <a href="${esc(w.file)}" download>تحميل</a>
